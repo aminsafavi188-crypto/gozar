@@ -613,6 +613,37 @@ class ConnectResult {
   final String? strategy;
 }
 
+/// True when a VLESS link uses patched Xray-fork features that sing-box cannot
+/// express (dialMode, finalmask/fm, xhttp, fp=unsafe, TLS cipher suites `cs`,
+/// or non-none TCP `headerType`). These run through the Xray sidecar, so they
+/// are classified under the Xray engine rather than sing-box.
+bool uriNeedsXrayFork(String uri) {
+  final u = uri.trim();
+  if (!u.toLowerCase().startsWith('vless://')) return false;
+  final noFrag = u.split('#').first;
+  final qIdx = noFrag.indexOf('?');
+  if (qIdx < 0) return false;
+  final query = <String, String>{};
+  for (final pair in noFrag.substring(qIdx + 1).split('&')) {
+    final eq = pair.indexOf('=');
+    if (eq <= 0) continue;
+    final k = pair.substring(0, eq).toLowerCase();
+    var v = pair.substring(eq + 1);
+    try {
+      v = Uri.decodeComponent(v.replaceAll('+', '%2B'));
+    } catch (_) {}
+    query[k] = v;
+  }
+  if ((query['dialmode'] ?? '').isNotEmpty) return true;
+  if ((query['fm'] ?? '').isNotEmpty) return true;
+  if ((query['type'] ?? '').toLowerCase() == 'xhttp') return true;
+  if ((query['fp'] ?? '').toLowerCase() == 'unsafe') return true;
+  if ((query['cs'] ?? '').isNotEmpty) return true;
+  final ht = (query['headertype'] ?? '').toLowerCase();
+  if (ht.isNotEmpty && ht != 'none') return true;
+  return false;
+}
+
 /// Test hook: force the pure-Dart service so widget tests never touch the
 /// native library or worker isolates.
 bool forceStubCore = false;
@@ -665,6 +696,9 @@ abstract class VpnCoreService {
   Future<Map<String, dynamic>> subscriptionStates() async =>
       const <String, dynamic>{};
   Future<Map<String, int?>> pingProfiles(List<String> ids) async => const {};
+  /// Small UI-side preferences (starred targets, ordering, ...).
+  Future<Map<String, dynamic>> loadAppPrefs() async => <String, dynamic>{};
+  Future<bool> saveAppPrefs(Map<String, dynamic> prefs) async => true;
   Future<bool> deleteAetherProfile(String id);
   Future<ConnectResult> connectAether(String id);
   Future<AetherSniReport> scanAetherSni({
@@ -927,6 +961,19 @@ class FfiVpnCoreService implements VpnCoreService {
   final String _libPath;
   final _FfiWorker _fastWorker;
   final _FfiWorker _opsWorker;
+  final Map<String, dynamic> _appPrefs = <String, dynamic>{};
+
+  @override
+  Future<Map<String, dynamic>> loadAppPrefs() async =>
+      Map<String, dynamic>.from(_appPrefs);
+
+  @override
+  Future<bool> saveAppPrefs(Map<String, dynamic> prefs) async {
+    _appPrefs
+      ..clear()
+      ..addAll(prefs);
+    return true;
+  }
 
   static const Set<String> _blockingCmds = {
     'connect',
@@ -1748,6 +1795,20 @@ class FfiVpnCoreService implements VpnCoreService {
 /// Pure-Dart fallback mirroring the Rust stub shapes (used on Android in
 /// Phase 0 and whenever `libvpn_core.so` is missing).
 class StubVpnCoreService implements VpnCoreService {
+  final Map<String, dynamic> _appPrefs = <String, dynamic>{};
+
+  @override
+  Future<Map<String, dynamic>> loadAppPrefs() async =>
+      Map<String, dynamic>.from(_appPrefs);
+
+  @override
+  Future<bool> saveAppPrefs(Map<String, dynamic> prefs) async {
+    _appPrefs
+      ..clear()
+      ..addAll(prefs);
+    return true;
+  }
+
   @override
   void dispose() {}
 

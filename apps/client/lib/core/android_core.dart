@@ -342,6 +342,15 @@ class AndroidChannelVpnCoreService implements VpnCoreService {
   @override
   Future<List<ProfileInfo>> listProfiles() async {
     final raw = await _readList('profiles.json');
+    var changed = false;
+    for (final p in raw) {
+      if ((p['engine'] as String? ?? '') == 'sing_box' &&
+          uriNeedsXrayFork(p['uri'] as String? ?? '')) {
+        p['engine'] = 'xray';
+        changed = true;
+      }
+    }
+    if (changed) await _writeList('profiles.json', raw);
     return raw.map(ProfileInfo.fromJson).toList();
   }
 
@@ -445,8 +454,9 @@ class AndroidChannelVpnCoreService implements VpnCoreService {
     final idx = trimmed.indexOf('://');
     if (idx <= 0) return null;
     final scheme = trimmed.substring(0, idx).toLowerCase();
-    final engine = _engineForScheme(scheme);
+    var engine = _engineForScheme(scheme);
     if (engine == null) return null;
+    if (engine == 'sing_box' && uriNeedsXrayFork(trimmed)) engine = 'xray';
     final server = _serverFromUri(trimmed);
     final hashIdx = trimmed.indexOf('#');
     String name;
@@ -612,6 +622,15 @@ class AndroidChannelVpnCoreService implements VpnCoreService {
   }
 
   @override
+  Future<Map<String, dynamic>> loadAppPrefs() => _readJsonMap('app_prefs.json');
+
+  @override
+  Future<bool> saveAppPrefs(Map<String, dynamic> prefs) async {
+    await _writeJsonMap('app_prefs.json', prefs);
+    return true;
+  }
+
+  @override
   Future<Map<String, int?>> pingProfiles(List<String> ids) async {
     if (ids.isEmpty) return const {};
     final list = await _readList('profiles.json');
@@ -671,8 +690,9 @@ class AndroidChannelVpnCoreService implements VpnCoreService {
     final idx = trimmed.indexOf('://');
     if (idx <= 0) return null;
     final scheme = trimmed.substring(0, idx).toLowerCase();
-    final engine = _engineForScheme(scheme);
+    var engine = _engineForScheme(scheme);
     if (engine == null) return null;
+    if (engine == 'sing_box' && uriNeedsXrayFork(trimmed)) engine = 'xray';
 
     final server = _serverFromUri(trimmed);
     final hashIdx = trimmed.indexOf('#');
@@ -821,7 +841,9 @@ class AndroidChannelVpnCoreService implements VpnCoreService {
     final entry = <String, dynamic>{
       'id': finalId,
       'name': name.isEmpty ? '$proto · $server' : name,
-      'engine': 'sing_box',
+      'engine': (proto == 'vless' && uriNeedsXrayFork(uri))
+          ? 'xray'
+          : 'sing_box',
       'server': '$server:$port',
       'uri': uri,
     };

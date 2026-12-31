@@ -37,6 +37,7 @@ const _panel2 = Color(0xFF26262E);
 const _stroke = Color(0xFF34343F);
 const _textDim = Color(0xFF9C9CA8);
 const _stTeal = Color(0xFF2DD4BF);
+const _starGold = Color(0xFFFBBF24);
 const _green = Color(0xFF3DDC84);
 const _red = Color(0xFFFF5C6C);
 const _amber = Color(0xFFFFB020);
@@ -586,6 +587,8 @@ class _HomePageState extends State<HomePage> {
 
   // Profiles filter & search state
   final _profilesSearchCtrl = TextEditingController();
+  // Starred connection targets for the home picker ('p:<id>' / 'c:<id>').
+  final List<String> _favoriteOrder = <String>[];
   String _profilesQuery = '';
   String _profilesEngineFilter = 'all';
   String _profilesSourceFilter = '';
@@ -677,6 +680,26 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  String _profileFavKey(ProfileInfo p) => 'p:${p.id}';
+  String _chainFavKey(ChainInfo c) => 'c:${c.id.isNotEmpty ? c.id : c.name}';
+  bool _isProfileFavorite(ProfileInfo p) => _favoriteOrder.contains(_profileFavKey(p));
+  bool _isChainFavorite(ChainInfo c) => _favoriteOrder.contains(_chainFavKey(c));
+
+  void _toggleFavoriteKey(String key) {
+    setState(() {
+      if (!_favoriteOrder.remove(key)) _favoriteOrder.add(key);
+    });
+    unawaited(_saveAppPrefs());
+  }
+
+  Future<void> _saveAppPrefs() async {
+    try {
+      final prefs = await _core.loadAppPrefs();
+      prefs['favorite_targets'] = List<String>.from(_favoriteOrder);
+      await _core.saveAppPrefs(prefs);
+    } catch (_) {}
+  }
+
   Future<void> _load() async {
     try {
       final version = await _core.pingVersion();
@@ -691,8 +714,19 @@ class _HomePageState extends State<HomePage> {
       try {
         subscriptionStates = await _core.subscriptionStates();
       } catch (_) {}
+      Map<String, dynamic> appPrefs = const {};
+      try {
+        appPrefs = await _core.loadAppPrefs();
+      } catch (_) {}
+      final favRaw = appPrefs['favorite_targets'];
+      final favList = favRaw is List
+          ? favRaw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+          : <String>[];
       if (!mounted) return;
       setState(() {
+        _favoriteOrder
+          ..clear()
+          ..addAll(favList);
         _coreVersion = version;
         _engines = engines;
         _profiles = profiles;
@@ -1686,130 +1720,335 @@ class _HomePageState extends State<HomePage> {
         side: BorderSide(color: _stroke),
       ),
       builder: (ctx) {
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: _stroke,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+        var showAll = _favoriteOrder.isEmpty;
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            void refresh(VoidCallback fn) {
+              setState(fn);
+              setSheetState(() {});
+            }
+
+            void toggleKey(String key) {
+              refresh(() {
+                if (!_favoriteOrder.remove(key)) _favoriteOrder.add(key);
+              });
+              unawaited(_saveAppPrefs());
+            }
+
+            final profileById = <String, ProfileInfo>{
+              for (final p in _profiles) p.id: p,
+            };
+            final chainByKey = <String, ChainInfo>{
+              for (final c in _chains) _chainFavKey(c): c,
+            };
+            final orderedKeys = <String>[
+              for (final k in _favoriteOrder)
+                if ((k.startsWith('p:') &&
+                        profileById.containsKey(k.substring(2))) ||
+                    (k.startsWith('c:') &&
+                        chainByKey.containsKey(k.substring(2))))
+                  k,
+            ];
+
+            void selectProfile(ProfileInfo p) {
+              Navigator.pop(ctx);
+              setState(() {
+                _selected = p;
+                _powerUsesChain = false;
+              });
+              if (_connected) _connectSelected();
+            }
+
+            void selectChain(ChainInfo c) {
+              Navigator.pop(ctx);
+              setState(() {
+                _selectedChain = c;
+                _powerUsesChain = true;
+              });
+              if (_connected) _connectSelected();
+            }
+
+            Widget profileTile(ProfileInfo p, {int? reorderIndex}) {
+              final key = _profileFavKey(p);
+              return _TargetSheetTile(
+                icon: _engineIcon(p.engine),
+                title: p.name,
+                subtitle:
+                    '${_engineLabel(p.engine)}${p.server.isEmpty ? '' : ' · ${p.server}'}${p.source.isEmpty ? '' : ' · ${_sourceTitle(p.source)}'}',
+                badge: p.latencyMs != null
+                    ? '${p.latencyMs}ms'
+                    : _protocolShort(p.uri),
+                selected: !_powerUsesChain && _selected?.id == p.id,
+                onTap: () => selectProfile(p),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _StarButton(
+                      starred: _favoriteOrder.contains(key),
+                      onTap: () => toggleKey(key),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Icon(Icons.alt_route_rounded, color: _accent, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          tr('انتخاب هدف اتصال', 'Choose connection target'),
-                          style: const TextStyle(
-                            fontFamily: 'Arad',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                    if (reorderIndex != null)
+                      ReorderableDragStartListener(
+                        index: reorderIndex,
+                        child: const Padding(
+                          padding: EdgeInsetsDirectional.only(start: 2),
+                          child: Icon(
+                            Icons.drag_handle_rounded,
+                            size: 20,
+                            color: _textDim,
                           ),
                         ),
                       ),
-                      TextButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          _go(_Page.builder);
-                        },
-                        icon: const Icon(Icons.add_link_rounded, size: 17),
-                        label: Text(tr('ساخت زنجیره', 'New chain')),
+                  ],
+                ),
+              );
+            }
+
+            Widget chainTile(ChainInfo c, {int? reorderIndex}) {
+              final key = _chainFavKey(c);
+              return _TargetSheetTile(
+                icon: Icons.link_rounded,
+                title: c.name,
+                subtitle: c.hopLabels.join(' → '),
+                badge: '${c.hopLabels.length} hop',
+                selected: _isChainSelected(c),
+                onTap: () => selectChain(c),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _StarButton(
+                      starred: _favoriteOrder.contains(key),
+                      onTap: () => toggleKey(key),
+                    ),
+                    if (reorderIndex != null)
+                      ReorderableDragStartListener(
+                        index: reorderIndex,
+                        child: const Padding(
+                          padding: EdgeInsetsDirectional.only(start: 2),
+                          child: Icon(
+                            Icons.drag_handle_rounded,
+                            size: 20,
+                            color: _textDim,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }
+
+            final favWidgets = <Widget>[
+              for (var i = 0; i < orderedKeys.length; i++)
+                KeyedSubtree(
+                  key: ValueKey('fav-${orderedKeys[i]}'),
+                  child: orderedKeys[i].startsWith('p:')
+                      ? profileTile(
+                          profileById[orderedKeys[i].substring(2)]!,
+                          reorderIndex: i,
+                        )
+                      : chainTile(
+                          chainByKey[orderedKeys[i].substring(2)]!,
+                          reorderIndex: i,
+                        ),
+                ),
+            ];
+
+            Widget header(String label) => Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 6),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: _textDim,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            );
+
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.78,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: _stroke,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Icon(
+                            showAll
+                                ? Icons.alt_route_rounded
+                                : Icons.star_rounded,
+                            color: showAll ? _accent : _starGold,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              showAll
+                                  ? tr('همه‌ی هدف‌ها', 'All targets')
+                                  : tr('هدف‌های ستاره‌دار', 'Starred targets'),
+                              style: const TextStyle(
+                                fontFamily: 'Arad',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () =>
+                                setSheetState(() => showAll = !showAll),
+                            icon: Icon(
+                              showAll ? Icons.star_rounded : Icons.edit_rounded,
+                              size: 17,
+                            ),
+                            label: Text(
+                              showAll
+                                  ? tr('ستاره‌دارها', 'Starred')
+                                  : tr('ویرایش ستاره‌ها', 'Edit stars'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        showAll
+                            ? tr(
+                                'با لمس ستاره کنار هر مورد، آن را به بخش انتخاب صفحه اصلی اضافه کن.',
+                                'Tap the star beside any item to add it to your home picker.',
+                              )
+                            : tr(
+                                'فقط موارد ستاره‌دار با همین ترتیب در صفحه اصلی نمایش داده می‌شوند؛ با دسته‌ی ⋮⋮ جابه‌جا کن و لمس کن تا انتخاب شود.',
+                                'Only starred items show on the home picker in this order — drag ⋮⋮ to reorder, tap to select.',
+                              ),
+                        style: const TextStyle(
+                          fontFamily: 'Peyda',
+                          color: _textDim,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Flexible(
+                        child: !showAll
+                            ? (favWidgets.isEmpty
+                                ? Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 24,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.star_border_rounded,
+                                            size: 40,
+                                            color: _textDim,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            tr(
+                                              'هنوز موردی ستاره‌دار نکردی',
+                                              'No starred targets yet',
+                                            ),
+                                            style: const TextStyle(
+                                              fontFamily: 'Arad',
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            tr(
+                                              'از فهرست بعدی چند پروفایل یا زنجیره را ستاره کن.',
+                                              'Star a few profiles or chains from the list.',
+                                            ),
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              color: _textDim,
+                                              fontSize: 10.5,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          FilledButton.icon(
+                                            onPressed: () => setSheetState(
+                                              () => showAll = true,
+                                            ),
+                                            icon: const Icon(
+                                              Icons.star_rounded,
+                                              size: 17,
+                                            ),
+                                            label: Text(
+                                              tr(
+                                                'انتخاب از همه‌ی هدف‌ها',
+                                                'Pick from all targets',
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )
+                                : ReorderableListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    buildDefaultDragHandles: false,
+                                    itemCount: favWidgets.length,
+                                    onReorder: (oldIndex, newIndex) {
+                                      if (newIndex > oldIndex) newIndex -= 1;
+                                      if (oldIndex == newIndex) return;
+                                      final reordered = List<String>.from(
+                                        orderedKeys,
+                                      );
+                                      final moved = reordered.removeAt(oldIndex);
+                                      reordered.insert(newIndex, moved);
+                                      final stale = _favoriteOrder
+                                          .where((k) => !orderedKeys.contains(k))
+                                          .toList();
+                                      refresh(() {
+                                        _favoriteOrder
+                                          ..clear()
+                                          ..addAll(reordered)
+                                          ..addAll(stale);
+                                      });
+                                      unawaited(_saveAppPrefs());
+                                    },
+                                    itemBuilder: (_, i) => favWidgets[i],
+                                  ))
+                            : ListView(
+                                padding: EdgeInsets.zero,
+                                children: [
+                                  if (_profiles.isNotEmpty) ...[
+                                    header(tr('پروفایل‌ها', 'Profiles')),
+                                    for (final p in _profiles) profileTile(p),
+                                  ],
+                                  if (_chains.isNotEmpty) ...[
+                                    if (_profiles.isNotEmpty)
+                                      const SizedBox(height: 8),
+                                    header(tr('زنجیره‌ها', 'Chains')),
+                                    for (final c in _chains) chainTile(c),
+                                  ],
+                                ],
+                              ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Flexible(
-                    child: ListView.builder(
-                      itemCount:
-                          (_profiles.isEmpty ? 0 : 1 + _profiles.length) +
-                          (_chains.isEmpty ? 0 : 1 + _chains.length),
-                      itemBuilder: (context, index) {
-                        var idx = index;
-                        Widget header(String label) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Text(
-                            label,
-                            style: const TextStyle(
-                              color: _textDim,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        );
-                        if (_profiles.isNotEmpty) {
-                          if (idx == 0) {
-                            return header(tr('پروفایل‌ها', 'Profiles'));
-                          }
-                          idx -= 1;
-                          if (idx < _profiles.length) {
-                            final p = _profiles[idx];
-                            return _TargetSheetTile(
-                              icon: _engineIcon(p.engine),
-                              title: p.name,
-                              subtitle:
-                                  '${_engineLabel(p.engine)}${p.server.isEmpty ? '' : ' · ${p.server}'}${p.source.isEmpty ? '' : ' · ${_sourceTitle(p.source)}'}',
-                              badge: p.latencyMs != null
-                                  ? '${p.latencyMs}ms'
-                                  : _protocolShort(p.uri),
-                              selected:
-                                  !_powerUsesChain && _selected?.id == p.id,
-                              onTap: () {
-                                Navigator.pop(ctx);
-                                setState(() {
-                                  _selected = p;
-                                  _powerUsesChain = false;
-                                });
-                                if (_connected) _connectSelected();
-                              },
-                            );
-                          }
-                          idx -= _profiles.length;
-                        }
-                        if (_chains.isNotEmpty) {
-                          if (idx == 0) {
-                            return header(tr('زنجیره‌ها', 'Chains'));
-                          }
-                          idx -= 1;
-                          final c = _chains[idx];
-                          return _TargetSheetTile(
-                            icon: Icons.link_rounded,
-                            title: c.name,
-                            subtitle: c.hopLabels.join(' → '),
-                            badge: '${c.hopLabels.length} hop',
-                            selected: _isChainSelected(c),
-                            onTap: () {
-                              Navigator.pop(ctx);
-                              setState(() {
-                                _selectedChain = c;
-                                _powerUsesChain = true;
-                              });
-                              if (_connected) _connectSelected();
-                            },
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -1990,6 +2229,9 @@ class _HomePageState extends State<HomePage> {
     final done = await _core.deleteChain(chain.id);
     if (!mounted) return;
     if (done) {
+      if (_favoriteOrder.remove(_chainFavKey(chain))) {
+        unawaited(_saveAppPrefs());
+      }
       if (wasSelected) {
         _selectedChain = null;
         _powerUsesChain = false;
@@ -3127,6 +3369,9 @@ class _HomePageState extends State<HomePage> {
     }
     if (!mounted) return;
     if (done) {
+      if (_favoriteOrder.remove('p:${u.id}')) {
+        unawaited(_saveAppPrefs());
+      }
       if (_isUnifiedSelected(u)) {
         _selected = null;
       }
@@ -3541,6 +3786,8 @@ class _HomePageState extends State<HomePage> {
         profile: u,
         selected: _isUnifiedSelected(u),
         connected: _connected && _isUnifiedSelected(u),
+        starred: _isProfileFavorite(u.target),
+        onToggleStar: () => _toggleFavoriteKey(_profileFavKey(u.target)),
         pinging: u.singBox != null && _pinging.contains(u.id),
         onSelect: () => setState(() {
           _selected = u.target;
@@ -3568,6 +3815,8 @@ class _HomePageState extends State<HomePage> {
     Widget buildChainCard(ChainInfo c) => _ChainCard(
       chain: c,
       selected: _isChainSelected(c),
+      starred: _isChainFavorite(c),
+      onToggleStar: () => _toggleFavoriteKey(_chainFavKey(c)),
       onSelect: () => setState(() {
         _selectedChain = c;
         _powerUsesChain = true;
@@ -10988,6 +11237,7 @@ class _TargetSheetTile extends StatelessWidget {
     required this.badge,
     required this.selected,
     required this.onTap,
+    this.trailing,
   });
   final IconData icon;
   final String title;
@@ -10995,6 +11245,7 @@ class _TargetSheetTile extends StatelessWidget {
   final String badge;
   final bool selected;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -11014,7 +11265,7 @@ class _TargetSheetTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 8, 9),
             child: Row(
               children: [
                 Icon(icon, size: 19, color: selected ? _accent : _textDim),
@@ -11059,10 +11310,46 @@ class _TargetSheetTile extends StatelessWidget {
                   ),
                 ],
                 if (selected) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Icon(Icons.check_circle_rounded, color: _accent, size: 18),
                 ],
+                if (trailing != null) ...[
+                  const SizedBox(width: 2),
+                  trailing!,
+                ],
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StarButton extends StatelessWidget {
+  const _StarButton({required this.starred, required this.onTap});
+  final bool starred;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: starred
+          ? tr('حذف از ستاره‌دارهای صفحه اصلی', 'Remove from home favorites')
+          : tr('ستاره‌دار کردن برای صفحه اصلی', 'Star for home picker'),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(9),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(9),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Icon(
+              starred ? Icons.star_rounded : Icons.star_border_rounded,
+              size: 19,
+              color: starred ? _starGold : _textDim,
             ),
           ),
         ),
@@ -11636,6 +11923,8 @@ class _UnifiedProfileCard extends StatelessWidget {
     required this.onDelete,
     required this.onOpenEngine,
     this.connected = false,
+    this.starred = false,
+    this.onToggleStar,
     this.onPing,
     this.onCopy,
     this.onShare,
@@ -11644,6 +11933,8 @@ class _UnifiedProfileCard extends StatelessWidget {
   final _UnifiedProfile profile;
   final bool selected;
   final bool connected;
+  final bool starred;
+  final VoidCallback? onToggleStar;
   final bool pinging;
   final VoidCallback onSelect;
   final VoidCallback onConnect;
@@ -11828,18 +12119,24 @@ class _UnifiedProfileCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    if (pinging)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 3),
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    else if (profile.latencyMs != null)
-                      _LatencyPill(ms: profile.latencyMs!),
+                    const SizedBox(width: 6),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (pinging)
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else if (profile.latencyMs != null)
+                          _LatencyPill(ms: profile.latencyMs!),
+                        if (onToggleStar != null) ...[
+                          const SizedBox(width: 2),
+                          _StarButton(starred: starred, onTap: onToggleStar!),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -12362,12 +12659,16 @@ class _ChainCard extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onConnect,
+    this.starred = false,
+    this.onToggleStar,
     this.onShare,
     this.onEdit,
     this.onDelete,
   });
   final ChainInfo chain;
   final bool selected;
+  final bool starred;
+  final VoidCallback? onToggleStar;
   final VoidCallback onSelect;
   final VoidCallback onConnect;
   final VoidCallback? onShare;
@@ -12502,7 +12803,11 @@ class _ChainCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        if (onToggleStar != null) ...[
+                          const SizedBox(width: 4),
+                          _StarButton(starred: starred, onTap: onToggleStar!),
+                        ],
+                        const SizedBox(width: 6),
                         _ConnectButton(compact: tight, onPressed: onConnect),
                       ],
                     ),
