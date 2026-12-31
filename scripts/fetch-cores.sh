@@ -64,7 +64,7 @@ fetch "$CORES_REL/libpsiphon-armeabi-v7a.so" "$JNI/armeabi-v7a/libpsiphon.so" \
 fetch "$CORES_REL/libpsiphon-x86_64.so" "$JNI/x86_64/libpsiphon.so" \
   "a0c454e0bddc1b00a465a23ec4159f026a5bd4af5bdfa4265e92625e4ae98661"
 fetch "$CORES_REL/liblanternd-arm64.so" "$JNI/arm64-v8a/liblanternd.so" \
-  "2d9af0e8d1eb85b5202980e691692df162f3134a97e1b181431394307edd4d1a"
+  "6ab86e185ba048a4fa3441f2779b3cbd7b755f66fa7fd9808af660603a2b2c1c"
 fetch "$CORES_REL/libproton-arm64.so" "$JNI/arm64-v8a/libproton.so" \
   "3eea4f9f57c6a0c34fe68c06effe9dc3c84956ba5e3d5aa1198387696104e4a9"
 fetch "$CORES_REL/libproton-x86_64.so" "$JNI/x86_64/libproton.so" \

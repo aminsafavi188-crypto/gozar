@@ -25,14 +25,14 @@ GOTOOLCHAIN=go1.26.11 CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7  go build -ldf
 GOTOOLCHAIN=go1.26.11 CGO_ENABLED=0 GOOS=linux GOARCH=amd64        go build -ldflags "$LDFLAGS" -o "$OUT/x86_64/libpsiphon.so" ./ConsoleClient
 cd ..
 
-# --- Lantern lanternd @ e80d042f45de (2026-12-15) ---
-# NOTE: rebuilding at radiance 7c7c116 (2026-12-30) currently fails to link
-# (sing-box libbox go:linkname to os.checkPidfdOnce); cmd/lanternd is
-# unchanged between the two commits, so the pin stays at e80d042.
+# --- Lantern lanternd @ 7c7c116dcef325025021f3fe98e2c24aad7210a8 ---
+# GOOS=android fails to link (sing-box libbox go:linkname to
+# os.checkPidfdOnce), so build a static GOOS=linux binary (sidecar
+# layout like Psiphon). CLI verified identical to the e80d042 pin.
 git clone https://github.com/getlantern/radiance radiance-src
-cd radiance-src && git checkout e80d042f45de
-GOTOOLCHAIN=go1.26.12 CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC=aarch64-linux-android29-clang \
-  go build -o "$OUT/arm64-v8a/liblanternd.so" ./cmd/lanternd
+cd radiance-src && git checkout 7c7c116dcef325025021f3fe98e2c24aad7210a8
+GOTOOLCHAIN=go1.26.12 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
+  go build -trimpath -ldflags "-s -w" -o "$OUT/arm64-v8a/liblanternd.so" ./cmd/lanternd
 cd ..
 
 # --- Xray: use the official XTLS release binary instead of building.

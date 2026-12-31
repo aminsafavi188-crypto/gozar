@@ -16,7 +16,7 @@ script to download exactly those artifacts:
 | Xray | v26.12.31 | official XTLS release |
 | Psiphon | commit `515c936` (2026-12-16) | built from `Psiphon-Labs/psiphon-tunnel-core` |
 | Aether | v2.5.4 | `patterniha/Aether` fork releases (PattNG) |
-| Lantern (lanternd) | radiance commit `e80d042` (2026-12-15) | built from `getlantern/radiance` |
+| Lantern (lanternd) | radiance commit `7c7c116` (2026-12-30) | built from `getlantern/radiance` |
 | Proton | 0.1.0 | in-repo Rust crate `crates/proton-core` |
 
 How the source-built artifacts were produced: [`scripts/build-cores.sh`](scripts/build-cores.sh).

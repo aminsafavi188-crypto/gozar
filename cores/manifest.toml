@@ -39,17 +39,17 @@ sha256 = { arm64-v8a = "15dc1f7544e51cab4d57f34b7f7e9a16fa3e7e0730bc771f087eda51
 
 # --- Lantern (radiance daemon as sidecar + libbox mobile binding .aar).
 # lanternd: built from source (cmd/lanternd) at the pinned commit.
-# (A rebuild at radiance 7c7c116 currently fails to link:
-# sing-box libbox references os.checkPidfdOnce via go:linkname,
-# so the pin stays at e80d042 — cmd/lanternd is unchanged between
-# e80d042 and 7c7c116.)
+# The GOOS=android build fails to link (sing-box libbox go:linkname to
+# os.checkPidfdOnce), so this is a static GOOS=linux cross-build —
+# same sidecar layout as Psiphon. CLI surface verified identical to
+# the previous e80d042 pin (no cmd/lanternd changes in between).
 # liblantern.aar: gomobile binding (lantern.io.libbox, sing-box based)
 # from the 2026-12-15 radiance snapshot; kept as-is (API used by
 # MultiVpnService.kt), published via the cores release.
 [lantern]
 upstream = "https://github.com/getlantern/radiance"
-commit = "e80d042f45de"  # v0.0.0-20261215174634-e80d042f45de (2026-12-15)
-sha256_lanternd_arm64 = "2d9af0e8d1eb85b5202980e691692df162f3134a97e1b181431394307edd4d1a"
+commit = "7c7c116dcef325025021f3fe98e2c24aad7210a8"  # 2026-12-30
+sha256_lanternd_arm64 = "6ab86e185ba048a4fa3441f2779b3cbd7b755f66fa7fd9808af660603a2b2c1c"
 sha256_liblantern_aar = "76ded614a382ab3e948b50638773e7ada2eabb5da2c14fe63d67520d3118c433"
 
 # --- Proton: own Rust sidecar (crates/proton-core), built with cargo
