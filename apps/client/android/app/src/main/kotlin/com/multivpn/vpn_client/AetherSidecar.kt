@@ -485,7 +485,7 @@ class AetherSidecar(private val context: Context) {
      * listener is blackholed/silent. Doubles as periodic traffic that keeps UDP NAT mappings
      * alive on aggressive carrier gateways.
      */
-    fun probeTunnel(timeoutMs: Int = 4500): Boolean {
+    fun probeTunnel(timeoutMs: Int = 6000): Boolean {
         if (!running()) return false
         val port = activePort
         if (port <= 0) return false

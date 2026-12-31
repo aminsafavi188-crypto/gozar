@@ -1106,9 +1106,11 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 // each running Aether SOCKS5 listener.
                 // This keeps aggressive carrier UDP/CGNAT mappings continuously warm
                 // (well inside Aether's 15s STUN idle / 20s QUIC keepalive window) and
-                // detects silent stalls; on a sustained stall (>=18s, >=3 fails) it
-                // auto-heals by rescanning Aether in-place on the same port without
-                // dropping Android's TUN (rate-limited to 2 attempts per 10 min).
+                // detects silent stalls. libaether itself tracks the real tunnel state
+                // (h2 keepalive + periodic data-plane validation) and auto-reconnects;
+                // we only force an in-place rescan when the sidecar reports the tunnel
+                // down for >=20s, or probes keep failing for >=90s while it claims up.
+                // The TUN is never torn down just because a heal budget was spent.
                 val initialAethers = synchronized(sidecarLock) { aetherSidecars.toList() }
                 if (initialAethers.isNotEmpty()) {
                     Thread {
@@ -1117,13 +1119,8 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                         val healHistory = mutableMapOf<AetherSidecar, MutableList<Long>>()
                         var sleepMs = 7_000L
                         while (true) {
-                            var remaining = sleepMs
-                            while (remaining > 0L) {
-                                val step = minOf(remaining, 1_000L)
-                                Thread.sleep(step)
-                                remaining -= step
-                                if (connectGeneration != seq || statusState != "connected") return@Thread
-                            }
+                            Thread.sleep(sleepMs)
+                            if (connectGeneration != seq || statusState != "connected") return@Thread
                             val liveAethers = synchronized(sidecarLock) {
                                 aetherSidecars.filter { it.running() || it.restarting }
                             }
@@ -1135,7 +1132,7 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                                     anyFailed = true
                                     continue
                                 }
-                                val ok = aether.probeTunnel(3500)
+                                val ok = aether.probeTunnel(6000)
                                 val now = System.currentTimeMillis()
                                 if (ok) {
                                     val prevFails = failCount.remove(aether) ?: 0
@@ -1153,18 +1150,37 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                                     val count = (failCount[aether] ?: 0) + 1
                                     failCount[aether] = count
                                     val downMs = now - since
+                                    val libUp = aether.tunnelUp
                                     Log.w(
                                         TAG,
-                                        "Aether tunnel probe failed (#$count, down=${downMs / 1000}s, tunnelUp=${aether.tunnelUp}, ends=${aether.tunnelEndCount}, gw=${aether.lastGateway ?: "?"})",
+                                        "Aether tunnel probe failed (#$count, down=${downMs / 1000}s, tunnelUp=$libUp, ends=${aether.tunnelEndCount}, gw=${aether.lastGateway ?: "?"})",
                                     )
-                                    if (downMs >= 18_000L && count >= 3) {
+                                    // libaether tracks the real tunnel state (h2 keepalive,
+                                    // periodic data-plane validation) and reconnects by
+                                    // itself. A slow probe under load is NOT a dead tunnel:
+                                    // only step in when the sidecar itself reports the
+                                    // tunnel down for a while, or when probes have been
+                                    // failing for a long time while it still claims up.
+                                    val stalled = if (!libUp) {
+                                        downMs >= 20_000L && count >= 3
+                                    } else {
+                                        downMs >= 90_000L && count >= 8
+                                    }
+                                    if (stalled) {
                                         val hist = healHistory.getOrPut(aether) { mutableListOf() }
                                         hist.removeAll { now - it > 600_000L }
-                                        if (hist.size < 2) {
+                                        // Budget: 2 fast in-place heals per 10 min; after
+                                        // that retry at most once per 2 min and NEVER tear
+                                        // down the TUN just because the budget is spent —
+                                        // libaether keeps retrying on its own, and killing
+                                        // the whole VPN mid-use is far worse than a stall.
+                                        val allowHeal = hist.size < 2 ||
+                                            now - hist.last() >= 120_000L
+                                        if (allowHeal) {
                                             hist.add(now)
                                             Log.w(
                                                 TAG,
-                                                "Aether stalled ${downMs / 1000}s on gw=${aether.lastGateway ?: "?"}; auto-healing in-place (${hist.size}/2 in 10m)",
+                                                "Aether stalled ${downMs / 1000}s on gw=${aether.lastGateway ?: "?"} (libUp=$libUp); auto-healing in-place (${hist.size} in 10m)",
                                             )
                                             val healed = aether.restartFresh()
                                             if (connectGeneration != seq || statusState != "connected") return@Thread
@@ -1180,15 +1196,10 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                                             )
                                             return@Thread
                                         }
-                                        Log.e(
+                                        Log.w(
                                             TAG,
-                                            "Aether tunnel unresponsive for ${downMs / 1000}s (auto-heal budget spent); tearing down tunnel",
+                                            "Aether still stalled ${downMs / 1000}s on gw=${aether.lastGateway ?: "?"} (libUp=$libUp); waiting before next in-place heal (keeping tunnel up)",
                                         )
-                                        failConnection(
-                                            seq,
-                                            "Aether tunnel stopped passing traffic for ${downMs / 1000}s",
-                                        )
-                                        return@Thread
                                     }
                                 }
                             }
