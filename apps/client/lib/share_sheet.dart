@@ -98,6 +98,7 @@ Future<void> _showGozarShareSheet(
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
+                        fontFamily: 'Arad',
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -107,7 +108,7 @@ Future<void> _showGozarShareSheet(
                       '$kindLabel · $subtitle',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _textDim, fontSize: 11.5),
+                      style: const TextStyle(color: _textDim, fontSize: 11),
                     ),
                   ],
                 ),
@@ -151,7 +152,7 @@ Future<void> _showGozarShareSheet(
                   'This bundle is too large for a single QR (${link.length} chars). Use “Copy transfer link”.',
                 ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: _amber, fontSize: 12),
+                style: const TextStyle(color: _amber, fontSize: 11.5),
               ),
             ),
           const SizedBox(height: 10),
@@ -160,7 +161,7 @@ Future<void> _showGozarShareSheet(
               'اندازهٔ لینک فشرده: ${link.length} بایت · قابل اسکن در بخش «افزودن لینک»',
               'Compressed link size: ${link.length} bytes · import via “Add link / Scan QR”',
             ),
-            style: const TextStyle(color: _textDim, fontSize: 11),
+            style: const TextStyle(color: _textDim, fontSize: 10.5),
           ),
           const SizedBox(height: 14),
           Container(
@@ -336,6 +337,7 @@ class _GozarQrScannerPageState extends State<_GozarQrScannerPage> {
                     child: Text(
                       tr('اسکن QR کد کانفیگ یا زنجیره', 'Scan config or chain QR'),
                       style: const TextStyle(
+                        fontFamily: 'Arad',
                         color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -380,7 +382,7 @@ class _GozarQrScannerPageState extends State<_GozarQrScannerPage> {
                       'Point camera at a gozar:// or vless:// QR code',
                     ),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                    style: const TextStyle(color: Colors.white, fontSize: 11.5),
                   ),
                 ),
               ),

@@ -33,8 +33,8 @@ ButtonStyle _mtprotoPrimaryButtonStyle() => FilledButton.styleFrom(
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   textStyle: const TextStyle(
-    fontFamily: 'Arad',
-    fontSize: 13,
+    fontFamily: 'Peyda',
+    fontSize: 12,
     fontWeight: FontWeight.w800,
   ),
 );
@@ -419,8 +419,8 @@ class _MtprotoPageState extends State<_MtprotoPage> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                   textStyle: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 11.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -507,9 +507,9 @@ class _MtprotoPageState extends State<_MtprotoPage> {
                         'Direct test on your real network — even while VPN is on',
                       ),
                       style: const TextStyle(
-                        fontFamily: 'Arad',
+                        fontFamily: 'Peyda',
                         color: _textDim,
-                        fontSize: 12,
+                        fontSize: 11.5,
                         height: 1.45,
                       ),
                     ),
@@ -522,8 +522,8 @@ class _MtprotoPageState extends State<_MtprotoPage> {
           Text(
             tr('منبع لیست', 'List source'),
             style: const TextStyle(
-              fontFamily: 'Arad',
-              fontSize: 11,
+              fontFamily: 'Peyda',
+              fontSize: 10.5,
               fontWeight: FontWeight.w600,
               color: _textDim,
             ),
@@ -556,8 +556,8 @@ class _MtprotoPageState extends State<_MtprotoPage> {
                       'Fetch again to apply the new source.',
                     ),
                     style: TextStyle(
-                      fontFamily: 'Arad',
-                      fontSize: 10.5,
+                      fontFamily: 'Peyda',
+                      fontSize: 10,
                       height: 1.4,
                       color: _amber.withValues(alpha: 0.92),
                     ),
@@ -626,8 +626,8 @@ class _MtprotoPageState extends State<_MtprotoPage> {
               label: Text(
                 tr('کپی ۵ برتر', 'Copy top 5'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11,
+                  fontFamily: 'Peyda',
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -639,7 +639,7 @@ class _MtprotoPageState extends State<_MtprotoPage> {
               child: TextField(
                 controller: _searchCtrl,
                 enabled: !busy,
-                style: const TextStyle(fontFamily: 'Arad', fontSize: 12.5),
+                style: const TextStyle(fontFamily: 'Peyda', fontSize: 11.5),
                 decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
@@ -696,8 +696,8 @@ class _MtprotoPageState extends State<_MtprotoPage> {
                   ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 12,
+                    fontFamily: 'Peyda',
+                    fontSize: 11.5,
                     color: _textDim,
                   ),
                 ),
@@ -823,8 +823,8 @@ class _MtprotoSegmentOption extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 11.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 11,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected ? Colors.white : _textDim,
                   ),
@@ -985,8 +985,8 @@ class _MtprotoStatCell extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 10.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                   color: _textDim,
                 ),
@@ -1012,8 +1012,8 @@ class _MtprotoStatCell extends StatelessWidget {
                 TextSpan(
                   text: ' $unit',
                   style: TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: color,
                   ),
@@ -1053,8 +1053,8 @@ class _MtprotoMetaTag extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Arad',
-              fontSize: 10.5,
+              fontFamily: 'Peyda',
+              fontSize: 10,
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -1088,8 +1088,8 @@ class _MtprotoErrorBanner extends StatelessWidget {
             child: Text(
               message,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11.5,
+                fontFamily: 'Peyda',
+                fontSize: 11,
                 color: _red,
                 height: 1.45,
               ),
@@ -1107,8 +1107,8 @@ class _MtprotoErrorBanner extends StatelessWidget {
             child: Text(
               tr('تلاش مجدد', 'Retry'),
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1184,8 +1184,8 @@ class _MtprotoEmptyState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11.5,
+                fontFamily: 'Peyda',
+                fontSize: 11,
                 color: _textDim,
                 height: 1.55,
               ),
@@ -1249,8 +1249,8 @@ class _MtprotoReachableFilter extends StatelessWidget {
                 Text(
                   tr('فقط وصل ($count)', 'OK ($count)'),
                   style: TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: selected ? _green : _textDim,
                   ),
@@ -1358,8 +1358,8 @@ class _MtprotoProxyTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Arad',
-                          fontSize: 10.5,
+                          fontFamily: 'Peyda',
+                          fontSize: 10,
                           fontWeight: FontWeight.w600,
                           color: _textDim,
                         ),
@@ -1383,8 +1383,8 @@ class _MtprotoProxyTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textDirection: reachable ? TextDirection.ltr : null,
                         style: TextStyle(
-                          fontFamily: 'Arad',
-                          fontSize: 10.5,
+                          fontFamily: 'Peyda',
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: statusColor,
                         ),
@@ -1446,8 +1446,8 @@ class _MtprotoLeadingBadge extends StatelessWidget {
           '#$rank',
           textDirection: TextDirection.ltr,
           style: const TextStyle(
-            fontFamily: 'Arad',
-            fontSize: 11,
+            fontFamily: 'Peyda',
+            fontSize: 10.5,
             fontWeight: FontWeight.w800,
             color: _green,
           ),
@@ -1512,8 +1512,8 @@ class _MtprotoTelegramButton extends StatelessWidget {
               Text(
                 tr('تلگرام', 'Telegram'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 10.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: _tgSky,
                 ),

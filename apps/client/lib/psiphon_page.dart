@@ -655,9 +655,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
             child: SelectableText(
               text,
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _red,
-                fontSize: 12,
+                fontSize: 11.5,
                 height: 1.5,
               ),
             ),
@@ -884,8 +884,8 @@ class _PsiphonPageState extends State<_PsiphonPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 11,
+                        fontFamily: 'Peyda',
+                        fontSize: 10.5,
                         color: _textDim,
                       ),
                     ),
@@ -957,9 +957,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
               'After the first connection, the network\'s active countries appear here.',
             ),
             style: const TextStyle(
-              fontFamily: 'Arad',
+              fontFamily: 'Peyda',
               color: _textDim,
-              fontSize: 12,
+              fontSize: 11.5,
               height: 1.45,
             ),
           )
@@ -984,9 +984,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
             'Tap a country to create a profile with that egress.',
           ),
           style: const TextStyle(
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             color: _textDim,
-            fontSize: 10.5,
+            fontSize: 10,
           ),
         ),
       ],
@@ -1056,7 +1056,7 @@ class _PsiphonPageState extends State<_PsiphonPage> {
               ),
               child: Text(
                 _lanternFlag(region),
-                style: const TextStyle(fontSize: 16),
+                style: const TextStyle(fontFamily: 'Arad', fontSize: 16),
               ),
             ),
             const SizedBox(width: 9),
@@ -1069,8 +1069,8 @@ class _PsiphonPageState extends State<_PsiphonPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Arad',
-                      fontSize: 12,
+                      fontFamily: 'Peyda',
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1080,9 +1080,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Arad',
+                      fontFamily: 'Peyda',
                       color: _textDim,
-                      fontSize: 10.5,
+                      fontSize: 10,
                     ),
                   ),
                 ],
@@ -1156,9 +1156,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
             child: Text(
               _serversError!,
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _red,
-                fontSize: 12,
+                fontSize: 11.5,
               ),
             ),
           ),
@@ -1200,9 +1200,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
                           'Each server is tested with a real tunnel (~5-20s each).',
                         ),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
-                    fontSize: 10.5,
+                    fontSize: 10,
                     height: 1.4,
                   ),
                 ),
@@ -1244,9 +1244,9 @@ class _PsiphonPageState extends State<_PsiphonPage> {
               child: Text(
                 tr('سروری نیست', 'No servers'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                   color: _textDim,
-                  fontSize: 12,
+                  fontSize: 11.5,
                 ),
               ),
             )
@@ -1294,8 +1294,8 @@ class _PsiphonPageState extends State<_PsiphonPage> {
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.left,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 height: 1.4,
                 color: _textDim,
               ),
@@ -1434,7 +1434,7 @@ class _PsiphonFormDialogState extends State<_PsiphonFormDialog> {
                 width: 170,
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 13, color: _textDim),
+                  style: const TextStyle(fontSize: 12, color: _textDim),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1455,7 +1455,7 @@ class _PsiphonFormDialogState extends State<_PsiphonFormDialog> {
                           value: o,
                           child: Text(
                             _choiceLabel(f, o),
-                            style: const TextStyle(fontSize: 13),
+                            style: const TextStyle(fontSize: 12),
                           ),
                         ),
                       )
@@ -1587,6 +1587,7 @@ class _PsiphonFormDialogState extends State<_PsiphonFormDialog> {
                           Text(
                             _uiFa ? section.fa : section.en,
                             style: const TextStyle(
+                              fontFamily: 'Arad',
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -1602,7 +1603,7 @@ class _PsiphonFormDialogState extends State<_PsiphonFormDialog> {
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(color: _red, fontSize: 12),
+                  style: const TextStyle(color: _red, fontSize: 11.5),
                 ),
               ],
             ],

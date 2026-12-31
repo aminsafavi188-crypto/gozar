@@ -671,9 +671,9 @@ class _LanternPageState extends State<_LanternPage> {
             child: SelectableText(
               text,
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _red,
-                fontSize: 12,
+                fontSize: 11.5,
                 height: 1.5,
               ),
             ),
@@ -914,8 +914,8 @@ class _LanternPageState extends State<_LanternPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 11,
+                        fontFamily: 'Peyda',
+                        fontSize: 10.5,
                         color: _textDim,
                       ),
                     ),
@@ -1052,9 +1052,9 @@ class _LanternPageState extends State<_LanternPage> {
           Text(
             tr('لیست سرورها در دسترس نیست.', 'Server list is not available.'),
             style: const TextStyle(
-              fontFamily: 'Arad',
+              fontFamily: 'Peyda',
               color: _textDim,
-              fontSize: 12,
+              fontSize: 11.5,
             ),
           )
         else ...[
@@ -1072,9 +1072,9 @@ class _LanternPageState extends State<_LanternPage> {
               child: Text(
                 tr('سروری با این جستجو پیدا نشد.', 'No server matches.'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                   color: _textDim,
-                  fontSize: 12,
+                  fontSize: 11.5,
                 ),
               ),
             )
@@ -1134,7 +1134,7 @@ class _LanternPageState extends State<_LanternPage> {
               color: _panel.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Text(flag, style: const TextStyle(fontSize: 16)),
+            child: Text(flag, style: const TextStyle(fontFamily: 'Arad', fontSize: 16)),
           ),
           const SizedBox(width: 9),
           Expanded(
@@ -1146,8 +1146,8 @@ class _LanternPageState extends State<_LanternPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 12.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1188,9 +1188,9 @@ class _LanternPageState extends State<_LanternPage> {
                   Text(
                     tr('متصل', 'Selected'),
                     style: const TextStyle(
-                      fontFamily: 'Arad',
+                      fontFamily: 'Peyda',
                       color: _green,
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1209,8 +1209,8 @@ class _LanternPageState extends State<_LanternPage> {
               child: Text(
                 _connected ? tr('انتخاب', 'Select') : tr('اتصال', 'Connect'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1269,9 +1269,9 @@ class _LanternPageState extends State<_LanternPage> {
                 'Domestic sites direct, rest via tunnel',
               ),
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _textDim,
-                fontSize: 11.5,
+                fontSize: 11,
               ),
             ),
             value: smart,
@@ -1295,9 +1295,9 @@ class _LanternPageState extends State<_LanternPage> {
                       'Not supported by the current Lantern service',
                     ),
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _textDim,
-                fontSize: 11.5,
+                fontSize: 11,
               ),
             ),
             value: proxyless,
@@ -1316,9 +1316,9 @@ class _LanternPageState extends State<_LanternPage> {
                 'Include/exclude specific traffic',
               ),
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _textDim,
-                fontSize: 11.5,
+                fontSize: 11,
               ),
             ),
             value: split,
@@ -1335,8 +1335,8 @@ class _LanternPageState extends State<_LanternPage> {
                     child: Text(
                       tr('سیاست تونل تفکیک‌شده', 'Split tunnel policy'),
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 12.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 11.5,
                       ),
                     ),
                   ),
@@ -1383,9 +1383,9 @@ class _LanternPageState extends State<_LanternPage> {
                 'Help others by sharing this connection',
               ),
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _textDim,
-                fontSize: 11.5,
+                fontSize: 11,
               ),
             ),
             value: peer,
@@ -1506,9 +1506,9 @@ class _LanternPageState extends State<_LanternPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
-                    fontSize: 10.5,
+                    fontSize: 10,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1517,8 +1517,8 @@ class _LanternPageState extends State<_LanternPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 12.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1562,8 +1562,8 @@ class _LanternPageState extends State<_LanternPage> {
               child: Text(
                 label,
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 10.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 10,
                   color: _textDim,
                 ),
               ),
@@ -1576,8 +1576,8 @@ class _LanternPageState extends State<_LanternPage> {
                 textDirection: ltr ? TextDirection.ltr : null,
                 textAlign: ltr ? TextAlign.right : TextAlign.start,
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -1650,9 +1650,9 @@ class _LanternPageState extends State<_LanternPage> {
             'An anonymous free account is created automatically by the daemon.',
           ),
           style: const TextStyle(
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             color: _textDim,
-            fontSize: 10.5,
+            fontSize: 10,
             height: 1.4,
           ),
         ),
@@ -1699,8 +1699,8 @@ class _LanternPageState extends State<_LanternPage> {
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.left,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 height: 1.4,
                 color: _textDim,
               ),
@@ -1832,7 +1832,7 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                 tr('سرور', 'Server'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: 12,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1868,7 +1868,7 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                       value: '',
                       child: Text(
                         tr('هوشمند (انتخاب خودکار)', 'Smart (auto-select)'),
-                        style: const TextStyle(fontSize: 13),
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                     if (exTag.isNotEmpty && !hasTagInList)
@@ -1877,7 +1877,7 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                         child: Text(
                           exTag,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13),
+                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                     ...widget.servers.map(
@@ -1886,7 +1886,7 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                         child: Text(
                           '${_lanternFlag(s['country_code'] as String? ?? '')} ${_lanternServerName(s)} · ${(s['type'] as String? ?? '').toUpperCase()}',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13),
+                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                     ),
@@ -1898,7 +1898,7 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                 tr('محیط اجرا', 'Environment'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: 12,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1922,7 +1922,7 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                 tr('سطح لاگ', 'Log level'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: 12,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1950,13 +1950,13 @@ class _LanternFormDialogState extends State<_LanternFormDialog> {
                   'تغییر محیط یا سطح لاگ باعث راه‌اندازی مجدد lanternd می‌شود.',
                   'Changing environment or log level restarts lanternd.',
                 ),
-                style: const TextStyle(color: _textDim, fontSize: 11),
+                style: const TextStyle(color: _textDim, fontSize: 10.5),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(color: _red, fontSize: 12),
+                  style: const TextStyle(color: _red, fontSize: 11.5),
                 ),
               ],
             ],

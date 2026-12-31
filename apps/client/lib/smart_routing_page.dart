@@ -266,7 +266,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                         'هر گروه از اپ‌ها می‌تواند هم‌زمان از کانفیگ، چین یا مسیر مستقیم خودش برود.',
                         'Route different app groups simultaneously to configs, chains, or direct.',
                       ),
-                      style: const TextStyle(fontSize: 11.5, color: _textDim),
+                      style: const TextStyle(fontSize: 11, color: _textDim),
                     ),
                   ],
                 ),
@@ -362,7 +362,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                   const SizedBox(height: 8),
                   Text(
                     _error!,
-                    style: const TextStyle(fontSize: 11.5, color: _red),
+                    style: const TextStyle(fontSize: 11, color: _red),
                   ),
                 ],
               ],
@@ -400,7 +400,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                       'اپ‌های بانکی، پرداختی و ایرانی اصلاً وارد TUN نمی‌شوند (addDisallowedApplication) تا VPN را تشخیص ندهند.',
                       'Iranian & banking apps stay 100% outside the VPN TUN so they cannot detect VPN usage.',
                     ),
-                    style: const TextStyle(fontSize: 11, color: _textDim, height: 1.4),
+                    style: const TextStyle(fontSize: 10.5, color: _textDim, height: 1.4),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -493,7 +493,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                   'هنوز قانونی نساخته‌ای. مثلاً:\n• یوتیوب و تلگرام → Aether\n• هوش مصنوعی → چین Aether → Proton\n• اپ‌های بانکی و ایرانی → مستقیم (خارج از VPN)',
                   'No rules yet. Example:\n• YouTube & Telegram → Aether\n• AI apps → Chain\n• Iranian/banking apps → Direct (outside VPN)',
                 ),
-                style: const TextStyle(fontSize: 12, color: _textDim, height: 1.6),
+                style: const TextStyle(fontSize: 11.5, color: _textDim, height: 1.6),
               ),
             )
           else
@@ -547,7 +547,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                     Text(
                       '${_targetLabel(rule.target)} · ${rule.packages.length} ${tr('اپ', 'apps')}',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11,
                         color: rule.target.isDirect ? _green : _textDim,
                       ),
                     ),
@@ -566,7 +566,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                               ),
                               child: Text(
                                 _appLabel(pkg),
-                                style: const TextStyle(fontSize: 10.5, color: _textDim),
+                                style: const TextStyle(fontSize: 10, color: _textDim),
                               ),
                             ),
                           if (rule.packages.length > 6)
@@ -578,7 +578,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                               ),
                               child: Text(
                                 '+${rule.packages.length - 6}',
-                                style: const TextStyle(fontSize: 10.5, color: _textDim),
+                                style: const TextStyle(fontSize: 10, color: _textDim),
                               ),
                             ),
                         ],
@@ -739,7 +739,7 @@ class _SmartRuleDialogState extends State<_SmartRuleDialog> {
                   ? Center(
                       child: Text(
                         tr('اپی پیدا نشد', 'No app found'),
-                        style: const TextStyle(color: _textDim, fontSize: 12),
+                        style: const TextStyle(color: _textDim, fontSize: 11.5),
                       ),
                     )
                   : ListView.builder(
@@ -753,14 +753,14 @@ class _SmartRuleDialogState extends State<_SmartRuleDialog> {
                           title: Text(
                             app.label,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
                             app.packageName,
                             textDirection: TextDirection.ltr,
                             textAlign: TextAlign.left,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10, color: _textDim),
+                            style: const TextStyle(fontSize: 9.5, color: _textDim),
                           ),
                           onChanged: (v) => setState(() {
                             if (v == true) {

@@ -46,7 +46,6 @@ void main() {
       'ساخت زنجیره',
       'مسیریابی هوشمند',
       'اسکن هوشمند Aether',
-      'تست سرعت',
       'تنظیمات اتصال',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);

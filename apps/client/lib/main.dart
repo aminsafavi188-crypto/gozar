@@ -14,13 +14,11 @@ import 'core/gozar_share.dart';
 import 'core/mtproto.dart';
 import 'core/vpn_core_service.dart';
 import 'core/subscriptions.dart';
-import 'core/speed_test.dart';
 
 part 'aether_page.dart';
 part 'lantern_page.dart';
 part 'psiphon_page.dart';
 part 'proton_page.dart';
-part 'speed_test_page.dart';
 part 'smart_routing_page.dart';
 part 'mtproto_page.dart';
 part 'share_sheet.dart';
@@ -38,6 +36,7 @@ const _panel = Color(0xFF1C1C22);
 const _panel2 = Color(0xFF26262E);
 const _stroke = Color(0xFF34343F);
 const _textDim = Color(0xFF9C9CA8);
+const _stTeal = Color(0xFF2DD4BF);
 const _green = Color(0xFF3DDC84);
 const _red = Color(0xFFFF5C6C);
 const _amber = Color(0xFFFFB020);
@@ -237,7 +236,7 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
             ),
             scaffoldBackgroundColor: _bg,
             useMaterial3: true,
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             splashFactory: InkRipple.splashFactory,
             hoverColor: Colors.white.withValues(alpha: 0.04),
             focusColor: _accent.withValues(alpha: 0.12),
@@ -261,10 +260,10 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
               fillColor: _panel2.withValues(alpha: 0.72),
               hintStyle: const TextStyle(
                 color: _textDim,
-                fontSize: 13,
-                fontFamily: 'Arad',
+                fontSize: 12,
+                fontFamily: 'Peyda',
               ),
-              labelStyle: const TextStyle(color: _textDim, fontFamily: 'Arad'),
+              labelStyle: const TextStyle(color: _textDim, fontFamily: 'Peyda'),
               prefixIconColor: _textDim,
               suffixIconColor: _textDim,
               border: OutlineInputBorder(
@@ -291,14 +290,14 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
               side: const BorderSide(color: _stroke),
               backgroundColor: _panel2.withValues(alpha: 0.6),
               labelStyle: const TextStyle(
-                fontSize: 12,
+                fontSize: 11.5,
                 color: Colors.white,
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
               ),
               secondaryLabelStyle: const TextStyle(
-                fontSize: 12,
+                fontSize: 11.5,
                 color: _textDim,
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
               ),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             ),
@@ -307,9 +306,9 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
                 backgroundColor: _accent,
                 foregroundColor: const Color(0xFF16101F),
                 textStyle: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                 ),
                 minimumSize: const Size(0, 42),
                 padding: const EdgeInsets.symmetric(
@@ -324,9 +323,9 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
                 foregroundColor: Colors.white,
                 side: const BorderSide(color: _stroke),
                 textStyle: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                 ),
                 minimumSize: const Size(0, 42),
                 padding: const EdgeInsets.symmetric(
@@ -340,9 +339,9 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
               style: TextButton.styleFrom(
                 foregroundColor: _accent,
                 textStyle: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                 ),
                 shape: const StadiumBorder(),
               ),
@@ -354,8 +353,8 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
               insetPadding: const EdgeInsets.all(18),
               contentTextStyle: const TextStyle(
                 color: Colors.white,
-                fontSize: 13,
-                fontFamily: 'Arad',
+                fontSize: 12,
+                fontFamily: 'Peyda',
               ),
               actionTextColor: _accent,
               shape: RoundedRectangleBorder(
@@ -379,10 +378,10 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
                 fontFamily: 'Arad',
               ),
               contentTextStyle: const TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 color: _textDim,
                 height: 1.5,
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
               ),
             ),
             dividerTheme: DividerThemeData(
@@ -421,9 +420,9 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
                 side: const WidgetStatePropertyAll(BorderSide(color: _stroke)),
                 textStyle: const WidgetStatePropertyAll(
                   TextStyle(
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                   ),
                 ),
                 shape: WidgetStatePropertyAll(
@@ -442,8 +441,8 @@ class _MultiVpnAppState extends State<MultiVpnApp> {
               ),
               textStyle: const TextStyle(
                 color: Colors.white,
-                fontSize: 12,
-                fontFamily: 'Arad',
+                fontSize: 11.5,
+                fontFamily: 'Peyda',
               ),
             ),
             scrollbarTheme: ScrollbarThemeData(
@@ -466,7 +465,6 @@ enum _Page {
   builder,
   engines,
   settings,
-  speedTest,
   smartRouting,
   mtproto,
   engineDetail,
@@ -615,7 +613,8 @@ class _HomePageState extends State<HomePage> {
   bool get _connected => _status == 'connected';
 
   /// Standalone Lantern uses its own service/TUN without the local mixed proxy,
-  /// so speed-test-via-tunnel is only offered for MultiVpnService connections.
+  /// so proxy/tunnel-only tools (e.g. Telegram MTProto) are only offered for
+  /// MultiVpnService connections.
   bool get _tunnelProxyAvailable =>
       _connected &&
       !_engines.any((e) => e.kind == 'lantern' && e.statusState == 'connected');
@@ -1687,6 +1686,7 @@ class _HomePageState extends State<HomePage> {
                         child: Text(
                           tr('انتخاب هدف اتصال', 'Choose connection target'),
                           style: const TextStyle(
+                            fontFamily: 'Arad',
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1716,7 +1716,7 @@ class _HomePageState extends State<HomePage> {
                             label,
                             style: const TextStyle(
                               color: _textDim,
-                              fontSize: 11.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -1803,10 +1803,6 @@ class _HomePageState extends State<HomePage> {
         onOpenEngines: () {
           Navigator.pop(ctx);
           _go(_Page.engines);
-        },
-        onOpenSpeedTest: () {
-          Navigator.pop(ctx);
-          _go(_Page.speedTest);
         },
         onOpenSmartRouting: () {
           Navigator.pop(ctx);
@@ -1982,7 +1978,6 @@ class _HomePageState extends State<HomePage> {
     _Page.builder => tr('ساخت زنجیره', 'Chain builder'),
     _Page.engines => tr('موتورها', 'Engines'),
     _Page.settings => tr('تنظیمات', 'Settings'),
-    _Page.speedTest => tr('تست سرعت', 'Speed test'),
     _Page.smartRouting => tr('مسیریابی هوشمند', 'Smart routing'),
     _Page.mtproto => tr('پروکسی تلگرام', 'Telegram proxy'),
     _Page.engineDetail => _engineLabel(_engineKind ?? ''),
@@ -1991,7 +1986,6 @@ class _HomePageState extends State<HomePage> {
   String? _pageParentTitle() => switch (_page) {
     _Page.engineDetail => tr('موتورها', 'Engines'),
     _Page.builder => tr('پروفایل‌ها', 'Profiles'),
-    _Page.speedTest => tr('خانه', 'Home'),
     _Page.smartRouting => tr('خانه', 'Home'),
     _Page.mtproto => tr('خانه', 'Home'),
     _ => null,
@@ -2000,7 +1994,6 @@ class _HomePageState extends State<HomePage> {
   VoidCallback? _pageParentBack() => switch (_page) {
     _Page.engineDetail => () => _go(_Page.engines),
     _Page.builder => () => _go(_Page.profiles),
-    _Page.speedTest => () => _go(_Page.home),
     _Page.smartRouting => () => _go(_Page.home),
     _Page.mtproto => () => _go(_Page.home),
     _ => null,
@@ -2116,12 +2109,6 @@ class _HomePageState extends State<HomePage> {
       _Page.builder => _builderPage(),
       _Page.engines => _enginesPage(),
       _Page.settings => _SettingsPage(core: _core),
-      _Page.speedTest => _SpeedTestPage(
-        connected: _connected,
-        proxyAvailable: _tunnelProxyAvailable,
-        connectionLabel: _powerTargetName,
-        mixedPort: settingsNotifier.value.mixedPort,
-      ),
       _Page.mtproto => _MtprotoPage(
         mixedPort: settingsNotifier.value.mixedPort,
         proxyAvailable: _tunnelProxyAvailable,
@@ -2530,7 +2517,6 @@ class _HomePageState extends State<HomePage> {
                 onNewChain: () => _go(_Page.builder),
                 onSmartRouting: () => _go(_Page.smartRouting),
                 onAetherLab: () => _openEngine('aether'),
-                onSpeedTest: () => _go(_Page.speedTest),
                 onSettings: () => _go(_Page.settings),
               ),
             ],
@@ -2792,6 +2778,7 @@ class _HomePageState extends State<HomePage> {
                         child: Text(
                           tr('افزودن پروفایل جدید', 'Add new profile'),
                           style: const TextStyle(
+                            fontFamily: 'Arad',
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -2857,7 +2844,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     style: const TextStyle(
                       color: _textDim,
-                      fontSize: 11.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -3195,6 +3182,7 @@ class _HomePageState extends State<HomePage> {
                     Text(
                       sub.title,
                       style: const TextStyle(
+                        fontFamily: 'Arad',
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
@@ -3204,7 +3192,7 @@ class _HomePageState extends State<HomePage> {
                       status,
                       style: const TextStyle(
                         color: _textDim,
-                        fontSize: 11.5,
+                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -3215,7 +3203,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 6),
           Text(
             _uiFa ? sub.subtitleFa : sub.subtitleEn,
-            style: const TextStyle(color: _textDim, fontSize: 11, height: 1.35),
+            style: const TextStyle(color: _textDim, fontSize: 10.5, height: 1.35),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -3398,7 +3386,7 @@ class _HomePageState extends State<HomePage> {
         '$n',
         style: const TextStyle(
           color: _textDim,
-          fontSize: 11,
+          fontSize: 10.5,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -3711,7 +3699,7 @@ class _HomePageState extends State<HomePage> {
                 'مدیریت یکجا برای همه‌ی هسته‌ها و زنجیره‌ها: sing-box · Xray · Aether · Lantern · Psiphon',
                 'Unified management for profiles & chains: sing-box · Xray · Aether · Lantern · Psiphon',
               ),
-              style: const TextStyle(color: _textDim, fontSize: 11.5),
+              style: const TextStyle(color: _textDim, fontSize: 11),
             ),
           ),
         ),
@@ -4086,7 +4074,7 @@ class _HomePageState extends State<HomePage> {
                     'هنوز پروفایل Aether نساخته‌ای.',
                     'No saved Aether profile yet.',
                   ),
-                  style: const TextStyle(color: _textDim, fontSize: 12),
+                  style: const TextStyle(color: _textDim, fontSize: 11.5),
                 ),
               ),
               TextButton(
@@ -4109,7 +4097,7 @@ class _HomePageState extends State<HomePage> {
           ),
           hint: Text(
             tr('انتخاب پروفایل…', 'Choose profile…'),
-            style: const TextStyle(fontSize: 13, color: _textDim),
+            style: const TextStyle(fontSize: 12, color: _textDim),
           ),
           items: _aetherProfiles
               .map(
@@ -4118,7 +4106,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     '${p.name} · ${_aetherHopSummary(p)}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               )
@@ -4135,7 +4123,7 @@ class _HomePageState extends State<HomePage> {
                     'هنوز پروفایل Lantern نساخته‌ای.',
                     'No saved Lantern profile yet.',
                   ),
-                  style: const TextStyle(color: _textDim, fontSize: 12),
+                  style: const TextStyle(color: _textDim, fontSize: 11.5),
                 ),
               ),
               TextButton(
@@ -4158,7 +4146,7 @@ class _HomePageState extends State<HomePage> {
           ),
           hint: Text(
             tr('انتخاب پروفایل…', 'Choose profile…'),
-            style: const TextStyle(fontSize: 13, color: _textDim),
+            style: const TextStyle(fontSize: 12, color: _textDim),
           ),
           items: _lanternProfiles
               .map(
@@ -4167,7 +4155,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     '${p.name} · ${p.str('tag').isEmpty ? tr('هوشمند', 'smart') : p.str('tag')}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               )
@@ -4184,7 +4172,7 @@ class _HomePageState extends State<HomePage> {
                     'هنوز پروفایل Psiphon نساخته‌ای.',
                     'No saved Psiphon profile yet.',
                   ),
-                  style: const TextStyle(color: _textDim, fontSize: 12),
+                  style: const TextStyle(color: _textDim, fontSize: 11.5),
                 ),
               ),
               TextButton(
@@ -4207,7 +4195,7 @@ class _HomePageState extends State<HomePage> {
           ),
           hint: Text(
             tr('انتخاب پروفایل…', 'Choose profile…'),
-            style: const TextStyle(fontSize: 13, color: _textDim),
+            style: const TextStyle(fontSize: 12, color: _textDim),
           ),
           items: _psiphonProfiles
               .map(
@@ -4216,7 +4204,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     '${p.name} · ${p.str('egress_region').isEmpty ? tr('خودکار', 'auto') : p.str('egress_region')}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               )
@@ -4233,7 +4221,7 @@ class _HomePageState extends State<HomePage> {
                     'هنوز پروفایل Proton VPN نساخته‌ای.',
                     'No saved Proton VPN profile yet.',
                   ),
-                  style: const TextStyle(color: _textDim, fontSize: 12),
+                  style: const TextStyle(color: _textDim, fontSize: 11.5),
                 ),
               ),
               TextButton(
@@ -4256,7 +4244,7 @@ class _HomePageState extends State<HomePage> {
           ),
           hint: Text(
             tr('انتخاب پروفایل…', 'Choose profile…'),
-            style: const TextStyle(fontSize: 13, color: _textDim),
+            style: const TextStyle(fontSize: 12, color: _textDim),
           ),
           items: _protonProfiles
               .map(
@@ -4265,7 +4253,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     '${p.name} · ${p.str('server_id').isEmpty ? tr('سرور خودکار', 'auto server') : p.str('server_id')}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               )
@@ -4283,7 +4271,7 @@ class _HomePageState extends State<HomePage> {
                     'هنوز کانفیگ sing-box ذخیره نشده.',
                     'No saved sing-box config yet.',
                   ),
-                  style: const TextStyle(color: _textDim, fontSize: 12),
+                  style: const TextStyle(color: _textDim, fontSize: 11.5),
                 ),
               ),
               TextButton(
@@ -4304,7 +4292,7 @@ class _HomePageState extends State<HomePage> {
           ),
           hint: Text(
             tr('انتخاب کانفیگ…', 'Choose config…'),
-            style: const TextStyle(fontSize: 13, color: _textDim),
+            style: const TextStyle(fontSize: 12, color: _textDim),
           ),
           items: list
               .map(
@@ -4313,7 +4301,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     '${p.name} · ${_protocolOf(p)}${p.server.isEmpty ? '' : ' · ${p.server}'}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               )
@@ -4452,8 +4440,8 @@ class _HomePageState extends State<HomePage> {
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: Colors.white.withValues(alpha: 0.92),
                 ),
@@ -4523,8 +4511,8 @@ class _HomePageState extends State<HomePage> {
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11,
+                  fontFamily: 'Peyda',
+                  fontSize: 10.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? Colors.white : _textDim,
                 ),
@@ -4581,7 +4569,7 @@ class _HomePageState extends State<HomePage> {
                 Text(
                   tr('detour · از داخل hop قبلی', 'detour · via previous hop'),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w600,
@@ -4710,12 +4698,12 @@ class _HomePageState extends State<HomePage> {
                             child: Text(
                               tr(roleFa, roleEn),
                               style: TextStyle(
-                                fontFamily: 'Arad',
+                                fontFamily: 'Peyda',
                                 color: roleColor == _textDim
                                     ? Colors.white
                                     : roleColor,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 10.5,
+                                fontSize: 10,
                               ),
                             ),
                           ),
@@ -4743,8 +4731,8 @@ class _HomePageState extends State<HomePage> {
                                   ? TextAlign.left
                                   : null,
                               style: const TextStyle(
-                                fontFamily: 'Arad',
-                                fontSize: 11,
+                                fontFamily: 'Peyda',
+                                fontSize: 10.5,
                                 color: _textDim,
                               ),
                             ),
@@ -4777,8 +4765,8 @@ class _HomePageState extends State<HomePage> {
                 Text(
                   tr('نوع hop', 'Hop type'),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: _textDim,
                   ),
@@ -4829,9 +4817,9 @@ class _HomePageState extends State<HomePage> {
                               'Lantern must be the first hop (entry); move it up.',
                             ),
                             style: const TextStyle(
-                              fontFamily: 'Arad',
+                              fontFamily: 'Peyda',
                               color: _red,
-                              fontSize: 11.5,
+                              fontSize: 11,
                               height: 1.4,
                             ),
                           ),
@@ -4942,9 +4930,9 @@ class _HomePageState extends State<HomePage> {
                         'Stack tunnels together — traffic enters the first hop from your device and reaches the internet through the last one.',
                       ),
                       style: const TextStyle(
-                        fontFamily: 'Arad',
+                        fontFamily: 'Peyda',
                         color: _textDim,
-                        fontSize: 11.5,
+                        fontSize: 11,
                         height: 1.5,
                       ),
                     ),
@@ -5010,9 +4998,9 @@ class _HomePageState extends State<HomePage> {
                       'Editing a saved chain',
                     ),
                     style: TextStyle(
-                      fontFamily: 'Arad',
+                      fontFamily: 'Peyda',
                       color: accent,
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -5064,9 +5052,9 @@ class _HomePageState extends State<HomePage> {
             'Tap an engine to append a new hop.',
           ),
           style: const TextStyle(
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             color: _textDim,
-            fontSize: 11.5,
+            fontSize: 11,
             height: 1.4,
           ),
         ),
@@ -5115,9 +5103,9 @@ class _HomePageState extends State<HomePage> {
                         'Lantern can also be connected alone from its own page.',
                   ),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
-                    fontSize: 11,
+                    fontSize: 10.5,
                     height: 1.5,
                   ),
                 ),
@@ -5200,9 +5188,9 @@ class _HomePageState extends State<HomePage> {
             'First hop is entry; last hop is final exit.',
           ),
           style: const TextStyle(
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             color: _textDim,
-            fontSize: 11.5,
+            fontSize: 11,
             height: 1.4,
           ),
         ),
@@ -5596,9 +5584,9 @@ class _HomePageState extends State<HomePage> {
               'Detect traffic type for better routing (slightly more CPU).',
             ),
             style: const TextStyle(
-              fontFamily: 'Arad',
+              fontFamily: 'Peyda',
               color: _textDim,
-              fontSize: 11.5,
+              fontSize: 11,
             ),
           ),
           value: s.sniffing,
@@ -5616,15 +5604,15 @@ class _HomePageState extends State<HomePage> {
             'SNI Spoof / Dial Mode (Xray · PattNG)',
           ),
           style: const TextStyle(
-            fontFamily: 'Arad',
-            fontSize: 12.5,
+            fontFamily: 'Peyda',
+            fontSize: 11.5,
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 6),
         TextField(
           controller: _sbDialModeCtrl,
-          style: const TextStyle(fontSize: 13),
+          style: const TextStyle(fontSize: 12),
           decoration: InputDecoration(
             labelText: tr(
               'مقدار dialMode (فقط sing-box)',
@@ -5673,9 +5661,9 @@ class _HomePageState extends State<HomePage> {
             'Applied via bundled libxray to sing-box outbounds and chains.',
           ),
           style: const TextStyle(
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             color: _textDim,
-            fontSize: 11,
+            fontSize: 10.5,
             height: 1.35,
           ),
         ),
@@ -5739,7 +5727,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 10),
         Text(
           '${tr('پل ارتباطی هسته', 'Core bridge')}: ${_core.sourceLabel}',
-          style: const TextStyle(color: _textDim, fontSize: 12),
+          style: const TextStyle(color: _textDim, fontSize: 11.5),
         ),
       ],
     );
@@ -6013,9 +6001,9 @@ class _SettingsPageState extends State<_SettingsPage> {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                   color: _textDim,
-                  fontSize: 11.5,
+                  fontSize: 11,
                   height: 1.35,
                 ),
               ),
@@ -6066,8 +6054,8 @@ class _SettingsPageState extends State<_SettingsPage> {
                           'You have unsaved changes',
                         ),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 12.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -6165,8 +6153,8 @@ class _SettingsPageState extends State<_SettingsPage> {
           trailing: Text(
             _accentName(_draft.accent),
             style: TextStyle(
-              fontFamily: 'Arad',
-              fontSize: 12.5,
+              fontFamily: 'Peyda',
+              fontSize: 11.5,
               fontWeight: FontWeight.w700,
               color: draftAccent,
             ),
@@ -6303,9 +6291,9 @@ class _SettingsPageState extends State<_SettingsPage> {
                           'Only apps configured with the local proxy use the tunnel.',
                         ),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
-                    fontSize: 12,
+                    fontSize: 11.5,
                     height: 1.45,
                   ),
                 ),
@@ -6341,9 +6329,9 @@ class _SettingsPageState extends State<_SettingsPage> {
               'Block traffic if the tunnel drops.',
             ),
             style: const TextStyle(
-              fontFamily: 'Arad',
+              fontFamily: 'Peyda',
               color: _textDim,
-              fontSize: 11.5,
+              fontSize: 11,
               height: 1.35,
             ),
           ),
@@ -6432,9 +6420,9 @@ class _SettingsPageState extends State<_SettingsPage> {
                   'Port changes apply from the next connection.',
                 ),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                   color: _textDim,
-                  fontSize: 11.5,
+                  fontSize: 11,
                   height: 1.4,
                 ),
               ),
@@ -6598,9 +6586,9 @@ class _SectionCard extends StatelessWidget {
                           Text(
                             subtitle!,
                             style: const TextStyle(
-                              fontFamily: 'Arad',
+                              fontFamily: 'Peyda',
                               color: _textDim,
-                              fontSize: 11.5,
+                              fontSize: 11,
                               height: 1.4,
                             ),
                           ),
@@ -6646,8 +6634,8 @@ class _PillTag extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: 'Arad',
-          fontSize: 10.5,
+          fontFamily: 'Peyda',
+          fontSize: 10,
           fontWeight: FontWeight.w500,
           color: color == null
               ? _textDim
@@ -6713,8 +6701,8 @@ class _EngineTabs extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 11.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 11,
                         fontWeight: selected == i
                             ? FontWeight.w700
                             : FontWeight.w600,
@@ -6824,6 +6812,7 @@ class _SplashViewState extends State<_SplashView>
                   const Text(
                     'Gozar',
                     style: TextStyle(
+                      fontFamily: 'Arad',
                       fontSize: 30,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.6,
@@ -6832,7 +6821,7 @@ class _SplashViewState extends State<_SplashView>
                   const SizedBox(height: 8),
                   Text(
                     tr('کلاینت چندموتوره‌ی VPN', 'Multi-engine VPN client'),
-                    style: const TextStyle(color: _textDim, fontSize: 13),
+                    style: const TextStyle(color: _textDim, fontSize: 12),
                   ),
                   const SizedBox(height: 28),
                   if (failed) ...[
@@ -6858,7 +6847,7 @@ class _SplashViewState extends State<_SplashView>
                               'راه‌اندازی هسته ناموفق بود',
                               'Core failed to start',
                             ),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontFamily: 'Arad', fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -6868,7 +6857,7 @@ class _SplashViewState extends State<_SplashView>
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: _textDim,
-                              fontSize: 12,
+                              fontSize: 11.5,
                               height: 1.5,
                             ),
                           ),
@@ -6899,7 +6888,7 @@ class _SplashViewState extends State<_SplashView>
                         'در حال راه‌اندازی هسته‌ی Gozar…',
                         'Starting the Gozar core…',
                       ),
-                      style: const TextStyle(color: _textDim, fontSize: 12),
+                      style: const TextStyle(color: _textDim, fontSize: 11.5),
                     ),
                   ],
                 ],
@@ -7045,6 +7034,7 @@ class _Sidebar extends StatelessWidget {
                       const Text(
                         'Gozar',
                         style: TextStyle(
+                          fontFamily: 'Arad',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
@@ -7054,7 +7044,7 @@ class _Sidebar extends StatelessWidget {
                       Text(
                         tr('کلاینت چندموتوره‌ی VPN', 'Multi-engine VPN'),
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: _textDim, fontSize: 10.5),
+                        style: const TextStyle(color: _textDim, fontSize: 10),
                       ),
                     ],
                   ),
@@ -7085,12 +7075,6 @@ class _Sidebar extends StatelessWidget {
                   label: tr('ساخت زنجیره', 'Chain builder'),
                   selected: page == _Page.builder,
                   onTap: () => onGo(_Page.builder),
-                ),
-                _navItem(
-                  icon: Icons.speed_rounded,
-                  label: tr('تست سرعت', 'Speed test'),
-                  selected: page == _Page.speedTest,
-                  onTap: () => onGo(_Page.speedTest),
                 ),
                 _navItem(
                   icon: Icons.alt_route_rounded,
@@ -7176,7 +7160,7 @@ class _Sidebar extends StatelessWidget {
                             ? tr('اتصال فعال', 'Connection active')
                             : tr('قطع', 'Disconnected'),
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: connected ? Colors.white : _textDim,
                         ),
@@ -7187,7 +7171,7 @@ class _Sidebar extends StatelessWidget {
                             ? 'Gozar'
                             : 'vpn-core v$coreVersion',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 10, color: _textDim),
+                        style: const TextStyle(fontSize: 9.5, color: _textDim),
                       ),
                     ],
                   ),
@@ -7206,7 +7190,7 @@ class _Sidebar extends StatelessWidget {
       text,
       style: const TextStyle(
         color: _textDim,
-        fontSize: 10,
+        fontSize: 9.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.6,
       ),
@@ -7265,7 +7249,7 @@ class _Sidebar extends StatelessWidget {
                     style: TextStyle(
                       color: selected ? Colors.white : _textDim,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      fontSize: 13,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -7299,7 +7283,7 @@ class _Sidebar extends StatelessWidget {
                     child: Text(
                       badge,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         color: selected ? _accent : _textDim,
                       ),
@@ -7402,13 +7386,6 @@ class _IconRail extends StatelessWidget {
                     _Page.builder,
                     Icons.add_link_rounded,
                     tr('ساخت زنجیره', 'Builder'),
-                  ),
-                ),
-                Center(
-                  child: item(
-                    _Page.speedTest,
-                    Icons.speed_rounded,
-                    tr('تست سرعت', 'Speed test'),
                   ),
                 ),
                 Center(
@@ -7578,8 +7555,8 @@ class _BottomItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11,
+                  fontFamily: 'Peyda',
+                  fontSize: 10.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? _accent : _textDim,
                 ),
@@ -7663,7 +7640,7 @@ class _HeaderChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: fg,
-              fontSize: 11.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -7756,7 +7733,7 @@ class _TopBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: _textDim,
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -7784,6 +7761,7 @@ class _TopBar extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
+                          fontFamily: 'Arad',
                           fontSize: compact ? 21 : 24,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.5,
@@ -8339,7 +8317,7 @@ class _HeroPanel extends StatelessWidget {
             _pillText,
             style: TextStyle(
               color: Color.lerp(color, Colors.white, 0.22),
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.1,
             ),
@@ -8451,6 +8429,7 @@ class _HeroPanel extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
+                              fontFamily: 'Arad',
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
@@ -8553,7 +8532,7 @@ class _HeroPanel extends StatelessWidget {
                             : TextAlign.start,
                         style: TextStyle(
                           color: failed ? const Color(0xFFFF9AA4) : _textDim,
-                          fontSize: 12,
+                          fontSize: 11.5,
                           height: 1.5,
                         ),
                       ),
@@ -8611,6 +8590,7 @@ class _HeroPanel extends StatelessWidget {
               _statusText,
               textAlign: centered ? TextAlign.center : TextAlign.start,
               style: TextStyle(
+                fontFamily: 'Arad',
                 fontSize: centered ? 27 : 31,
                 height: 1.15,
                 fontWeight: FontWeight.w800,
@@ -8843,8 +8823,8 @@ class _ConnectedPanel extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 11,
+                        fontFamily: 'Peyda',
+                        fontSize: 10.5,
                         color: _textDim,
                         fontWeight: FontWeight.w600,
                       ),
@@ -8944,8 +8924,8 @@ class _SessionMetric extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10,
+                    fontFamily: 'Peyda',
+                    fontSize: 9.5,
                     color: _textDim,
                     fontWeight: FontWeight.w600,
                   ),
@@ -9089,7 +9069,7 @@ class _ModeSwitchPill extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w600,
                     color: active ? Colors.white : _textDim,
                   ),
@@ -9150,7 +9130,7 @@ class _IpMetricChip extends StatelessWidget {
                     Text(
                       tr('آیپی عمومی', 'Public IP'),
                       style: const TextStyle(
-                        fontFamily: 'Arad',
+                        fontFamily: 'Peyda',
                         fontSize: 9.5,
                         color: _textDim,
                         fontWeight: FontWeight.w600,
@@ -9170,7 +9150,7 @@ class _IpMetricChip extends StatelessWidget {
                         child: Text(
                           country!,
                           style: TextStyle(
-                            fontFamily: 'Arad',
+                            fontFamily: 'Peyda',
                             fontSize: 8.5,
                             fontWeight: FontWeight.w700,
                             color: _accent,
@@ -9260,8 +9240,8 @@ class _SiteTestBar extends StatelessWidget {
               child: Text(
                 tr('دسترسی سایت‌ها', 'Site reachability'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 11.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
@@ -9277,8 +9257,8 @@ class _SiteTestBar extends StatelessWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 10.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 10,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -9368,8 +9348,8 @@ class _SiteTestBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10,
+                    fontFamily: 'Peyda',
+                    fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     color: s.state == _SiteCheckState.idle
                         ? _textDim
@@ -9385,7 +9365,7 @@ class _SiteTestBar extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Arad',
+              fontFamily: 'Peyda',
               fontSize: 9.5,
               fontWeight: FontWeight.w700,
               color: accent,
@@ -9843,14 +9823,12 @@ class _QuickActionsBar extends StatelessWidget {
     required this.onNewChain,
     required this.onSmartRouting,
     required this.onAetherLab,
-    required this.onSpeedTest,
     required this.onSettings,
   });
   final VoidCallback onAddProfile;
   final VoidCallback onNewChain;
   final VoidCallback onSmartRouting;
   final VoidCallback onAetherLab;
-  final VoidCallback onSpeedTest;
   final VoidCallback onSettings;
 
   @override
@@ -9894,13 +9872,6 @@ class _QuickActionsBar extends StatelessWidget {
             onTap: onAetherLab,
           ),
           (
-            icon: Icons.speed_rounded,
-            label: tr('تست سرعت', 'Speed test'),
-            subtitle: tr('پینگ، دانلود و آپلود', 'Ping, download & upload'),
-            color: _stTeal,
-            onTap: onSpeedTest,
-          ),
-          (
             icon: Icons.tune_rounded,
             label: tr('تنظیمات اتصال', 'Settings'),
             subtitle: tr('DNS، پورت و تونل', 'DNS, port & tunnel'),
@@ -9911,7 +9882,7 @@ class _QuickActionsBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final cols = c.maxWidth >= 920
-            ? 6
+            ? 5
             : c.maxWidth >= 520
             ? 3
             : 2;
@@ -10045,8 +10016,8 @@ class _QuickActionTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 12.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -10056,8 +10027,8 @@ class _QuickActionTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 10,
+                        fontFamily: 'Peyda',
+                        fontSize: 9.5,
                         color: _textDim,
                         fontWeight: FontWeight.w500,
                       ),
@@ -10154,8 +10125,8 @@ class _RouteTopologyBox extends StatelessWidget {
                         'Traffic flow from device to internet',
                       ),
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 10.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 10,
                         color: _textDim,
                       ),
                     ),
@@ -10223,9 +10194,9 @@ class _RouteTopologyBox extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Arad',
+            fontFamily: 'Peyda',
             color: color == _textDim ? Colors.white : color,
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -10245,8 +10216,8 @@ ButtonStyle _enginePrimaryButtonStyle(Color color, {double height = 38}) =>
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       textStyle: const TextStyle(
-        fontFamily: 'Arad',
-        fontSize: 12.5,
+        fontFamily: 'Peyda',
+        fontSize: 11.5,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -10262,8 +10233,8 @@ ButtonStyle _engineTonalButtonStyle(Color color, {double height = 38}) =>
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       textStyle: const TextStyle(
-        fontFamily: 'Arad',
-        fontSize: 12,
+        fontFamily: 'Peyda',
+        fontSize: 11.5,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -10282,8 +10253,8 @@ ButtonStyle _engineOutlineButtonStyle(
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   textStyle: const TextStyle(
-    fontFamily: 'Arad',
-    fontSize: 12,
+    fontFamily: 'Peyda',
+    fontSize: 11.5,
     fontWeight: FontWeight.w700,
   ),
 );
@@ -10382,9 +10353,9 @@ class _EngineHeroBanner extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
-                    fontSize: 11.5,
+                    fontSize: 11,
                     height: 1.45,
                   ),
                 ),
@@ -10529,9 +10500,9 @@ class _EngineStatusCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
+                    fontFamily: 'Peyda',
                     color: _textDim,
-                    fontSize: 11.5,
+                    fontSize: 11,
                     height: 1.4,
                   ),
                 ),
@@ -10635,8 +10606,8 @@ class _EngineFilterPill extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 10.5,
+                fontFamily: 'Peyda',
+                fontSize: 10,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 color: selected ? Colors.white : _textDim,
               ),
@@ -10695,6 +10666,7 @@ class _TargetSheetTile extends StatelessWidget {
                         title,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
+                          fontFamily: 'Arad',
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
@@ -10703,7 +10675,7 @@ class _TargetSheetTile extends StatelessWidget {
                         Text(
                           subtitle,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: _textDim, fontSize: 11),
+                          style: const TextStyle(color: _textDim, fontSize: 10.5),
                         ),
                     ],
                   ),
@@ -10721,7 +10693,7 @@ class _TargetSheetTile extends StatelessWidget {
                     ),
                     child: Text(
                       badge,
-                      style: const TextStyle(color: _textDim, fontSize: 10.5),
+                      style: const TextStyle(color: _textDim, fontSize: 10),
                     ),
                   ),
                 ],
@@ -10746,7 +10718,6 @@ class _MoreSheet extends StatelessWidget {
     required this.chainCount,
     required this.onOpenBuilder,
     required this.onOpenEngines,
-    required this.onOpenSpeedTest,
     required this.onOpenSmartRouting,
     required this.onOpenMtproto,
     required this.onOpenEngine,
@@ -10758,7 +10729,6 @@ class _MoreSheet extends StatelessWidget {
   final int chainCount;
   final VoidCallback onOpenBuilder;
   final VoidCallback onOpenEngines;
-  final VoidCallback onOpenSpeedTest;
   final VoidCallback onOpenSmartRouting;
   final VoidCallback onOpenMtproto;
   final ValueChanged<String> onOpenEngine;
@@ -10858,8 +10828,8 @@ class _MoreSheet extends StatelessWidget {
                             'Tools, chains & engines',
                           ),
                           style: const TextStyle(
-                            fontFamily: 'Arad',
-                            fontSize: 11.5,
+                            fontFamily: 'Peyda',
+                            fontSize: 11,
                             color: _textDim,
                           ),
                         ),
@@ -10917,20 +10887,6 @@ class _MoreSheet extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: _MoreActionTile(
-                        icon: Icons.speed_rounded,
-                        color: _stTeal,
-                        title: tr('تست سرعت واقعی', 'Speed test'),
-                        subtitle: tr(
-                          'پینگ، دانلود و آپلود',
-                          'Ping & bandwidth',
-                        ),
-                        selected: page == _Page.speedTest,
-                        onTap: onOpenSpeedTest,
-                      ),
-                    ),
-                    const SizedBox(width: gap),
                     Expanded(
                       child: _MoreActionTile(
                         icon: Icons.alt_route_rounded,
@@ -11000,8 +10956,8 @@ class _MoreSectionLabel extends StatelessWidget {
         Text(
           text,
           style: const TextStyle(
-            fontFamily: 'Arad',
-            fontSize: 10.5,
+            fontFamily: 'Peyda',
+            fontSize: 10,
             fontWeight: FontWeight.w700,
             color: _textDim,
             letterSpacing: 0.5,
@@ -11086,8 +11042,8 @@ class _MoreActionTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 13,
+                    fontFamily: 'Peyda',
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -11097,8 +11053,8 @@ class _MoreActionTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     color: _textDim,
                   ),
                 ),
@@ -11194,8 +11150,8 @@ class _MoreEngineTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Arad',
-                          fontSize: 12.5,
+                          fontFamily: 'Peyda',
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -11217,8 +11173,8 @@ class _MoreEngineTile extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Arad',
-                                fontSize: 10.5,
+                                fontFamily: 'Peyda',
+                                fontSize: 10,
                                 fontWeight: FontWeight.w500,
                                 color: statusColor,
                               ),
@@ -11294,7 +11250,7 @@ class _QuickChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 11.5,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected ? Colors.white : _textDim,
                   ),
@@ -11345,7 +11301,7 @@ class _UnifiedProfileCard extends StatelessWidget {
     child: Text(
       label,
       style: TextStyle(
-        fontFamily: 'Arad',
+        fontFamily: 'Peyda',
         color: color,
         fontSize: 9.5,
         fontWeight: FontWeight.w700,
@@ -11472,9 +11428,9 @@ class _UnifiedProfileCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'Arad',
+                              fontFamily: 'Peyda',
                               color: _textDim,
-                              fontSize: 11.5,
+                              fontSize: 11,
                               height: 1.35,
                             ),
                           ),
@@ -11537,8 +11493,8 @@ class _UnifiedProfileCard extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          fontFamily: 'Arad',
-                                          fontSize: 10.5,
+                                          fontFamily: 'Peyda',
+                                          fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                           color: _textDim,
                                         ),
@@ -11688,6 +11644,7 @@ class _ProfileCard extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: 'Arad',
                                         fontWeight: FontWeight.w700,
                                         fontSize: 13.5,
                                       ),
@@ -11725,7 +11682,7 @@ class _ProfileCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: _textDim,
-                                  fontSize: 11,
+                                  fontSize: 10.5,
                                 ),
                               ),
                             ],
@@ -11868,7 +11825,7 @@ class _LatencyPill extends StatelessWidget {
             '${ms}ms',
             style: TextStyle(
               color: color,
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -11910,8 +11867,8 @@ class _ConnectButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(
-          fontFamily: 'Arad',
-          fontSize: 12,
+          fontFamily: 'Peyda',
+          fontSize: 11.5,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -12017,6 +11974,7 @@ class _ChainCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
+                                  fontFamily: 'Arad',
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14.5,
                                 ),
@@ -12053,7 +12011,7 @@ class _ChainCard extends StatelessWidget {
                                       child: Text(
                                         chain.hopLabels[i],
                                         style: const TextStyle(
-                                          fontSize: 10.5,
+                                          fontSize: 10,
                                           color: _textDim,
                                         ),
                                       ),
@@ -12082,7 +12040,7 @@ class _ChainCard extends StatelessWidget {
                               ),
                               style: const TextStyle(
                                 color: _textDim,
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -12147,7 +12105,7 @@ class _StatusPill extends StatelessWidget {
             label,
             style: TextStyle(
               color: color,
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -12242,6 +12200,7 @@ class _EngineCard extends StatelessWidget {
                             engine.label,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
+                              fontFamily: 'Arad',
                               fontWeight: FontWeight.w700,
                               fontSize: 14.5,
                             ),
@@ -12254,7 +12213,7 @@ class _EngineCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: _textDim,
-                              fontSize: 11,
+                              fontSize: 10.5,
                             ),
                           ),
                         ],
@@ -12279,7 +12238,7 @@ class _EngineCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: _textDim,
-                      fontSize: 11.5,
+                      fontSize: 11,
                       height: 1.45,
                     ),
                   ),
@@ -12351,9 +12310,9 @@ class _EmptyState extends StatelessWidget {
               child: Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Arad',
+                  fontFamily: 'Peyda',
                   color: _textDim,
-                  fontSize: 11.5,
+                  fontSize: 11,
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
@@ -12393,6 +12352,7 @@ class _SectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
+                fontFamily: 'Arad',
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
                 letterSpacing: -0.1,
@@ -13039,7 +12999,7 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
                 const SizedBox(height: 8),
                 Text(
                   _error!,
-                  style: const TextStyle(color: _red, fontSize: 13),
+                  style: const TextStyle(color: _red, fontSize: 12),
                 ),
               ],
             ],

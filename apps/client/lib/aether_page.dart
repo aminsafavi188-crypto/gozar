@@ -1008,8 +1008,8 @@ class _AetherPageState extends State<_AetherPage> {
                   'Discovered settings will be saved to the selected profile.',
                 ),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 12,
+                  fontFamily: 'Peyda',
+                  fontSize: 11.5,
                   color: _textDim,
                 ),
               ),
@@ -1030,7 +1030,7 @@ class _AetherPageState extends State<_AetherPage> {
                         title: Text(
                           item.name,
                           style: const TextStyle(
-                            fontFamily: 'Arad',
+                            fontFamily: 'Peyda',
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1039,8 +1039,8 @@ class _AetherPageState extends State<_AetherPage> {
                           '${item.str('transport') == 'h2' ? 'H2' : 'H3'}'
                           '${item.str('masque_sni').isNotEmpty ? ' · ${item.str('masque_sni').split(',').first}' : ''}',
                           style: const TextStyle(
-                            fontFamily: 'Arad',
-                            fontSize: 11.5,
+                            fontFamily: 'Peyda',
+                            fontSize: 11,
                             color: _textDim,
                           ),
                         ),
@@ -1453,8 +1453,8 @@ class _AetherPageState extends State<_AetherPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 11,
+                        fontFamily: 'Peyda',
+                        fontSize: 10.5,
                         color: _textDim,
                       ),
                     ),
@@ -1560,8 +1560,8 @@ class _AetherPageState extends State<_AetherPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 11,
+                    fontFamily: 'Peyda',
+                    fontSize: 10.5,
                     color: _textDim,
                     height: 1.4,
                   ),
@@ -1674,8 +1674,8 @@ class _AetherPageState extends State<_AetherPage> {
                     Text(
                       tr('تست و بهینه‌سازی یک‌کلیکی', 'One-tap Smart Scan'),
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 12.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1690,8 +1690,8 @@ class _AetherPageState extends State<_AetherPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 10.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 10,
                         color: _textDim,
                         height: 1.35,
                       ),
@@ -1728,8 +1728,8 @@ class _AetherPageState extends State<_AetherPage> {
               Text(
                 tr('هدف اسکن:', 'Target:'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 10.5,
+                  fontFamily: 'Peyda',
+                  fontSize: 10,
                   color: _textDim,
                 ),
               ),
@@ -1934,8 +1934,8 @@ class _AetherPageState extends State<_AetherPage> {
                   ? tr('اندپوینت سالمی یافت نشد', 'No working endpoints found')
                   : tr('نتیجه‌ای یافت نشد', 'No endpoints responded'),
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 12,
+                fontFamily: 'Peyda',
+                fontSize: 11.5,
                 color: _textDim,
               ),
             )
@@ -1996,8 +1996,8 @@ class _AetherPageState extends State<_AetherPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     color: statusColor,
                     fontWeight: FontWeight.w600,
                   ),
@@ -2160,8 +2160,8 @@ class _AetherPageState extends State<_AetherPage> {
             Text(
               tr('بسته‌های آماده:', 'Quick packs:'),
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 color: _textDim,
               ),
             ),
@@ -2302,8 +2302,8 @@ class _AetherPageState extends State<_AetherPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 12.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -2313,8 +2313,8 @@ class _AetherPageState extends State<_AetherPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     color: okColor,
                     fontWeight: FontWeight.w600,
                   ),
@@ -2524,6 +2524,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                           ? tr('کانفیگ جدید Aether', 'New Aether configuration')
                           : tr('ویرایش کانفیگ', 'Edit configuration'),
                       style: const TextStyle(
+                        fontFamily: 'Arad',
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2554,7 +2555,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                       const SizedBox(width: 8),
                       Text(
                         tr('قالب آماده:', 'Preset:'),
-                        style: const TextStyle(fontSize: 12, color: _textDim),
+                        style: const TextStyle(fontSize: 11.5, color: _textDim),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -2563,7 +2564,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                             isExpanded: true,
                             hint: Text(
                               tr('انتخاب قالب', 'Choose a preset'),
-                              style: const TextStyle(fontSize: 13),
+                              style: const TextStyle(fontSize: 12),
                             ),
                             items: _aetherPresets.keys
                                 .map(
@@ -2571,7 +2572,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                                     value: k,
                                     child: Text(
                                       k,
-                                      style: const TextStyle(fontSize: 13),
+                                      style: const TextStyle(fontSize: 12),
                                     ),
                                   ),
                                 )
@@ -2595,7 +2596,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                   alignment: Alignment.centerRight,
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: _red, fontSize: 12),
+                    style: const TextStyle(color: _red, fontSize: 11.5),
                   ),
                 ),
               ),
@@ -2727,8 +2728,8 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
             Text(
               tr('بازکنندهٔ هندشیک (H3 Opener)', 'H3 Handshake Opener'),
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 12,
+                fontFamily: 'Peyda',
+                fontSize: 11.5,
                 color: _textDim,
                 fontWeight: FontWeight.w600,
               ),
@@ -2755,8 +2756,8 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
             Text(
               _uiFa ? openerInfo.hintFa : openerInfo.hintEn,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 color: _textDim,
                 height: 1.35,
               ),
@@ -2768,8 +2769,8 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                   child: Text(
                     tr('حذف بستهٔ QUIC v2', 'Disable QUIC v2'),
                     style: const TextStyle(
-                      fontFamily: 'Arad',
-                      fontSize: 12.5,
+                      fontFamily: 'Peyda',
+                      fontSize: 11.5,
                       color: _textDim,
                     ),
                   ),
@@ -2786,7 +2787,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
               const SizedBox(height: 4),
               TextField(
                 controller: sniCtrl,
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
                   labelText: tr(
                     'دامنه / SNI (اختیاری)',
@@ -2805,7 +2806,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
             if (sniCtrl != null) ...[
               TextField(
                 controller: sniCtrl,
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
                   labelText: tr(
                     'دامنه / SNI (MASQUE H2)',
@@ -2828,7 +2829,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                     ActionChip(
                       label: Text(
                         _uiFa ? entry.value.fa : entry.value.en,
-                        style: const TextStyle(fontSize: 10.5),
+                        style: const TextStyle(fontSize: 10),
                       ),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => setState(() {
@@ -2845,7 +2846,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                   flex: 3,
                   child: TextField(
                     controller: _h2HostCtrl,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                     decoration: InputDecoration(
                       labelText: tr(
                         'IP / پیر H2 (اختیاری)',
@@ -2866,7 +2867,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                   child: TextField(
                     controller: _h2PortCtrl,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 12),
                     decoration: InputDecoration(
                       labelText: tr('پورت H2', 'H2 Port'),
                       hintText: '443',
@@ -2902,8 +2903,8 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                 Text(
                   tr('پورت سریع:', 'Port:'),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 11,
+                    fontFamily: 'Peyda',
+                    fontSize: 10.5,
                     color: _textDim,
                   ),
                 ),
@@ -2911,7 +2912,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                   ChoiceChip(
                     showCheckmark: false,
                     visualDensity: VisualDensity.compact,
-                    label: Text(port, style: const TextStyle(fontSize: 11)),
+                    label: Text(port, style: const TextStyle(fontSize: 10.5)),
                     selected: _h2PortCtrl.text.trim() == port,
                     onSelected: (_) => setState(() {
                       _h2PortCtrl.text = port;
@@ -2928,7 +2929,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
             if (_ctrls['wg_peer'] != null)
               TextField(
                 controller: _ctrls['wg_peer'],
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
                   labelText: tr(
                     'پیر WireGuard (اختیاری)',
@@ -2952,8 +2953,8 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                 'SNI Spoof / Dial Mode (Xray · PattNG)',
               ),
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 12,
+                fontFamily: 'Peyda',
+                fontSize: 11.5,
                 color: _textDim,
                 fontWeight: FontWeight.w600,
               ),
@@ -2961,7 +2962,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
             const SizedBox(height: 6),
             TextField(
               controller: _ctrls['dial_mode'],
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 12),
               decoration: InputDecoration(
                 labelText: tr(
                   'مقدار dialMode (خالی = خاموش)',
@@ -2994,7 +2995,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                     visualDensity: VisualDensity.compact,
                     label: Text(
                       preset.value.isEmpty ? tr('خاموش', 'Off') : preset.label,
-                      style: const TextStyle(fontSize: 10.5),
+                      style: const TextStyle(fontSize: 10),
                     ),
                     selected: _ctrls['dial_mode']!.text.trim() == preset.value,
                     selectedColor: color.withValues(alpha: 0.25),
@@ -3011,8 +3012,8 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                 'Runs via bundled libxray.so (arm64-v8a) as upstream; most effective on MASQUE H2 (TCP). When empty, the global “SNI Spoof / Dial Mode” setting applies.',
               ),
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 10.5,
+                fontFamily: 'Peyda',
+                fontSize: 10,
                 color: _textDim,
                 height: 1.35,
               ),
@@ -3075,6 +3076,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                   child: Text(
                     _uiFa ? section.fa : section.en,
                     style: const TextStyle(
+                      fontFamily: 'Arad',
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -3094,7 +3096,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                       '$activeCount',
                       style: TextStyle(
                         color: _accent,
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -3119,7 +3121,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 13, color: _textDim),
+                  style: const TextStyle(fontSize: 12, color: _textDim),
                 ),
               ),
               Switch(
@@ -3140,7 +3142,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                 width: 150,
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 13, color: _textDim),
+                  style: const TextStyle(fontSize: 12, color: _textDim),
                 ),
               ),
               const SizedBox(width: 12),
@@ -3162,7 +3164,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                             o.isEmpty
                                 ? tr('پیش‌فرض', 'default')
                                 : _aetherChoiceLabel(f.key, o),
-                            style: const TextStyle(fontSize: 13),
+                            style: const TextStyle(fontSize: 12),
                           ),
                         ),
                       )
@@ -3185,7 +3187,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                 keyboardType: f.kind == _AK.number
                     ? TextInputType.number
                     : TextInputType.text,
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
                   labelText: label,
                   hintText: f.hint.isEmpty ? null : f.hint,
@@ -3205,7 +3207,7 @@ class _AetherFormDialogState extends State<_AetherFormDialog> {
                       ActionChip(
                         label: Text(
                           _uiFa ? entry.value.fa : entry.value.en,
-                          style: const TextStyle(fontSize: 11),
+                          style: const TextStyle(fontSize: 10.5),
                         ),
                         visualDensity: VisualDensity.compact,
                         onPressed: () => setState(() {

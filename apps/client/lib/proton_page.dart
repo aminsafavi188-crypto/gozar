@@ -580,7 +580,7 @@ class _ProtonPageState extends State<_ProtonPage> {
                 'Enter the 6-digit code from your Proton authenticator app.',
               ),
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: 11.5,
                 color: _textDim,
                 height: 1.5,
               ),
@@ -928,9 +928,9 @@ class _ProtonPageState extends State<_ProtonPage> {
             child: SelectableText(
               text,
               style: const TextStyle(
-                fontFamily: 'Arad',
+                fontFamily: 'Peyda',
                 color: _red,
-                fontSize: 12,
+                fontSize: 11.5,
                 height: 1.5,
               ),
             ),
@@ -990,8 +990,8 @@ class _ProtonPageState extends State<_ProtonPage> {
           ? Text(
               err,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 color: _red,
                 height: 1.4,
               ),
@@ -1122,8 +1122,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 11,
+                        fontFamily: 'Peyda',
+                        fontSize: 10.5,
                         color: _textDim,
                         height: 1.35,
                       ),
@@ -1211,8 +1211,8 @@ class _ProtonPageState extends State<_ProtonPage> {
       minimumSize: const Size(0, 30),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       textStyle: const TextStyle(
-        fontFamily: 'Arad',
-        fontSize: 10.5,
+        fontFamily: 'Peyda',
+        fontSize: 10,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -1243,8 +1243,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 13,
+                    fontFamily: 'Peyda',
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1262,8 +1262,8 @@ class _ProtonPageState extends State<_ProtonPage> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Arad',
-              fontSize: 10.5,
+              fontFamily: 'Peyda',
+              fontSize: 10,
               color: _textDim,
               height: 1.4,
             ),
@@ -1336,8 +1336,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                     'Guest needs no signup. If Proton asks for human verification, complete verify.proton.me yourself. Account sign-in may ask for a TOTP code.',
                   ),
                   style: const TextStyle(
-                    fontFamily: 'Arad',
-                    fontSize: 10.5,
+                    fontFamily: 'Peyda',
+                    fontSize: 10,
                     color: _textDim,
                     height: 1.45,
                   ),
@@ -1351,8 +1351,8 @@ class _ProtonPageState extends State<_ProtonPage> {
           Text(
             _accountsError!,
             style: const TextStyle(
-              fontFamily: 'Arad',
-              fontSize: 11,
+              fontFamily: 'Peyda',
+              fontSize: 10.5,
               color: _red,
               height: 1.4,
             ),
@@ -1431,8 +1431,8 @@ class _ProtonPageState extends State<_ProtonPage> {
               'Created without signup — best for a quick start.',
             ),
             style: const TextStyle(
-              fontFamily: 'Arad',
-              fontSize: 10.5,
+              fontFamily: 'Peyda',
+              fontSize: 10,
               color: _textDim,
             ),
           ),
@@ -1522,8 +1522,8 @@ class _ProtonPageState extends State<_ProtonPage> {
       minimumSize: Size.zero,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       textStyle: const TextStyle(
-        fontFamily: 'Arad',
-        fontSize: 10.5,
+        fontFamily: 'Peyda',
+        fontSize: 10,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -1537,8 +1537,8 @@ class _ProtonPageState extends State<_ProtonPage> {
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
       textStyle: const TextStyle(
-        fontFamily: 'Arad',
-        fontSize: 10.5,
+        fontFamily: 'Peyda',
+        fontSize: 10,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -1571,7 +1571,7 @@ class _ProtonPageState extends State<_ProtonPage> {
                 child: Center(
                   child: Text(
                     _lanternFlag(s.country),
-                    style: const TextStyle(fontSize: 15),
+                    style: const TextStyle(fontFamily: 'Arad', fontSize: 15),
                   ),
                 ),
               ),
@@ -1585,8 +1585,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 12.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1595,8 +1595,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 10.5,
+                        fontFamily: 'Peyda',
+                        fontSize: 10,
                         color: _textDim,
                       ),
                     ),
@@ -1623,8 +1623,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                     pingText,
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
-                      fontFamily: 'Arad',
-                      fontSize: 10.5,
+                      fontFamily: 'Peyda',
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
                       color: pingColor,
                     ),
@@ -1873,8 +1873,8 @@ class _ProtonPageState extends State<_ProtonPage> {
             Text(
               _serversError!,
               style: const TextStyle(
-                fontFamily: 'Arad',
-                fontSize: 11,
+                fontFamily: 'Peyda',
+                fontSize: 10.5,
                 color: _red,
                 height: 1.4,
               ),
@@ -1897,8 +1897,8 @@ class _ProtonPageState extends State<_ProtonPage> {
                       )
                     : tr('سروری پیدا نشد.', 'No server found.'),
                 style: const TextStyle(
-                  fontFamily: 'Arad',
-                  fontSize: 12,
+                  fontFamily: 'Peyda',
+                  fontSize: 11.5,
                   color: _textDim,
                 ),
               ),
@@ -2196,7 +2196,7 @@ class _ProtonProfileDialogState extends State<_ProtonProfileDialog> {
                                 'اولین حساب ذخیره‌شده (خودکار)',
                                 'First saved account (auto)',
                               ),
-                        style: const TextStyle(fontSize: 13),
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                     for (final a in _accounts)
@@ -2205,7 +2205,7 @@ class _ProtonProfileDialogState extends State<_ProtonProfileDialog> {
                         child: Text(
                           '${_protonAccountLabel(a)}${a.isGuest ? ' · ${tr('مهمان', 'guest')}' : ''}',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13),
+                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                   ],
@@ -2240,7 +2240,7 @@ class _ProtonProfileDialogState extends State<_ProtonProfileDialog> {
                               'خودکار (کمترین بار)',
                               'Automatic (lowest load)',
                             ),
-                            style: const TextStyle(fontSize: 13),
+                            style: const TextStyle(fontSize: 12),
                           ),
                         ),
                         for (final s in _servers)
@@ -2249,7 +2249,7 @@ class _ProtonProfileDialogState extends State<_ProtonProfileDialog> {
                             child: Text(
                               s.label,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13),
+                              style: const TextStyle(fontSize: 12),
                             ),
                           ),
                       ],
@@ -2316,7 +2316,7 @@ class _ProtonProfileDialogState extends State<_ProtonProfileDialog> {
                   'In a chain (e.g. Aether → Proton VPN or VLESS → Proton VPN) this is supplied automatically by the previous hop; this field is for single-hop connections. If empty, WireGuard uses direct UDP, which is usually disrupted on Iranian networks.',
                 ),
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 10.5,
                   color: _textDim,
                   height: 1.45,
                 ),
@@ -2327,7 +2327,7 @@ class _ProtonProfileDialogState extends State<_ProtonProfileDialog> {
                   _error!,
                   style: const TextStyle(
                     color: _red,
-                    fontSize: 12,
+                    fontSize: 11.5,
                     height: 1.4,
                   ),
                 ),
