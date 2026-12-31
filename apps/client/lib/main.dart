@@ -54,6 +54,24 @@ const Map<String, Color> _accents = {
 };
 
 Color _accent = _accents['purple']!;
+
+/// Subtle layered card depth: a soft drop shadow is always present, plus a
+/// colored glow when the card is selected. Paired with the light top-start
+/// gradient on each card, this reads as gentle 3D without looking heavy.
+List<BoxShadow> _cardShadows({required bool selected, Color? glow}) => [
+  BoxShadow(
+    color: Colors.black.withValues(alpha: selected ? 0.30 : 0.20),
+    blurRadius: selected ? 20 : 14,
+    offset: Offset(0, selected ? 8 : 6),
+    spreadRadius: -4,
+  ),
+  if (selected && glow != null)
+    BoxShadow(
+      color: glow.withValues(alpha: 0.12),
+      blurRadius: 22,
+      offset: const Offset(0, 8),
+    ),
+];
 bool _uiFa = true;
 String tr(String fa, String en) => _uiFa ? fa : en;
 
@@ -538,6 +556,20 @@ class _HomePageState extends State<HomePage> {
   AppLifecycleListener? _lifecycleListener;
 
   _Page _page = _Page.home;
+  // Directional page-transition bookkeeping: index order for slide direction.
+  static const List<_Page> _pageOrder = <_Page>[
+    _Page.home,
+    _Page.profiles,
+    _Page.builder,
+    _Page.engines,
+    _Page.settings,
+    _Page.smartRouting,
+    _Page.mtproto,
+    _Page.engineDetail,
+  ];
+  _Page _lastBuiltPage = _Page.home;
+  int _lastNavIndex = 0;
+  double _pageNavDir = 1;
   String? _engineKind; // for engineDetail page
   bool _loading = true;
   String? _loadError;
@@ -2329,6 +2361,15 @@ class _HomePageState extends State<HomePage> {
         ? _Layout.tablet
         : _Layout.desktop;
 
+    // Update the slide direction only when the page actually changed, so
+    // periodic rebuilds (stats polling) cannot flip an in-flight transition.
+    final navIndex = _pageOrder.indexOf(_page);
+    if (_page != _lastBuiltPage) {
+      _pageNavDir = navIndex >= _lastNavIndex ? 1 : -1;
+      _lastNavIndex = navIndex;
+      _lastBuiltPage = _page;
+    }
+
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
@@ -2338,7 +2379,21 @@ class _HomePageState extends State<HomePage> {
           stops: const [0, 0.55, 1],
         ),
       ),
-      child: Scaffold(
+      child: Stack(
+        children: [
+          // Slow drifting aurora behind the whole app (very subtle; the hero
+          // panel layers its own stronger aurora on top on the home page).
+          Positioned.fill(
+            child: IgnorePointer(
+              child: _AmbientAurora(
+                primary: _accent,
+                secondary: _stTeal,
+                intensity: 0.4,
+                animating: _page == _Page.home,
+              ),
+            ),
+          ),
+          Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
           bottom: false,
@@ -2375,25 +2430,31 @@ class _HomePageState extends State<HomePage> {
                     ),
                     Expanded(
                       child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 240),
+                        duration: const Duration(milliseconds: 300),
                         switchInCurve: Curves.easeOutCubic,
                         switchOutCurve: Curves.easeInCubic,
                         transitionBuilder: (child, animation) {
-                          final offset =
-                              Tween<Offset>(
-                                begin: const Offset(0, 0.018),
-                                end: Offset.zero,
-                              ).animate(
-                                CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutCubic,
-                                ),
-                              );
+                          final rtl =
+                              Directionality.of(context) == TextDirection.rtl;
+                          final dx = _pageNavDir * (rtl ? -1 : 1);
+                          final curved = CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          );
                           return FadeTransition(
                             opacity: animation,
                             child: SlideTransition(
-                              position: offset,
-                              child: child,
+                              position: Tween<Offset>(
+                                begin: Offset(dx * 0.045, 0.012),
+                                end: Offset.zero,
+                              ).animate(curved),
+                              child: ScaleTransition(
+                                scale: Tween<double>(
+                                  begin: 0.985,
+                                  end: 1,
+                                ).animate(curved),
+                                child: child,
+                              ),
                             ),
                           );
                         },
@@ -2412,6 +2473,8 @@ class _HomePageState extends State<HomePage> {
         bottomNavigationBar: layout == _Layout.mobile
             ? _BottomBar(page: _page, onGo: _go, onMore: _showMobileMoreSheet)
             : null,
+          ),
+        ],
       ),
     );
   }
@@ -7181,7 +7244,10 @@ class _SectionCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_panel, Color.lerp(_panel, _bgDeep, 0.22)!],
+          colors: [
+            Color.lerp(_panel, Colors.white, 0.04)!,
+            Color.lerp(_panel, _bgDeep, 0.22)!,
+          ],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _strokeSoft),
@@ -8138,8 +8204,29 @@ class _BottomBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+        child: Container(
+          decoration: BoxDecoration(
+            color: _panel.withValues(alpha: 0.78),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: _strokeSoft),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.38),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+                spreadRadius: -6,
+              ),
+              BoxShadow(
+                color: _accent.withValues(alpha: 0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 4),
+                spreadRadius: -8,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
@@ -8159,6 +8246,7 @@ class _BottomBar extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       ),
     );
@@ -8190,8 +8278,22 @@ class _BottomItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         splashColor: _accent.withValues(alpha: 0.14),
         highlightColor: _accent.withValues(alpha: 0.07),
-        child: Padding(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          decoration: BoxDecoration(
+            color: selected
+                ? _accent.withValues(alpha: 0.13)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: selected
+                  ? _accent.withValues(alpha: 0.28)
+                  : Colors.transparent,
+            ),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -8669,10 +8771,15 @@ class _AmbientAurora extends StatefulWidget {
     required this.primary,
     required this.secondary,
     this.intensity = 1,
+    this.animating = true,
   });
   final Color primary;
   final Color secondary;
   final double intensity;
+
+  /// When false the blobs freeze in place (still painted, no ticker). Used
+  /// for the app-wide background so only the home page keeps it alive.
+  final bool animating;
 
   @override
   State<_AmbientAurora> createState() => _AmbientAuroraState();
@@ -8686,16 +8793,28 @@ class _AmbientAuroraState extends State<_AmbientAurora>
   );
   bool _configured = false;
 
+  void _configure() {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce || !widget.animating) {
+      _c.stop();
+      if (reduce) _c.value = 0.25;
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_configured) return;
     _configured = true;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _c.value = 0.25;
-    } else {
-      _c.repeat();
-    }
+    _configure();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AmbientAurora oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animating != widget.animating) _configure();
   }
 
   @override
@@ -12050,7 +12169,10 @@ class _UnifiedProfileCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: selected
               ? [Color.lerp(_panel, selColor, 0.12)!, _panel]
-              : [_panel, Color.lerp(_panel, _bgDeep, 0.18)!],
+              : [
+                  Color.lerp(_panel, Colors.white, 0.05)!,
+                  Color.lerp(_panel, _bgDeep, 0.18)!,
+                ],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
@@ -12059,15 +12181,7 @@ class _UnifiedProfileCard extends StatelessWidget {
               : _strokeSoft,
           width: selected ? 1.4 : 1,
         ),
-        boxShadow: selected
-            ? [
-                BoxShadow(
-                  color: selColor.withValues(alpha: 0.10),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
+        boxShadow: _cardShadows(selected: selected, glow: selColor),
       ),
       child: Material(
         color: Colors.transparent,
@@ -12735,22 +12849,17 @@ class _ChainCard extends StatelessWidget {
                   Color.lerp(_panel, _accent, 0.11)!,
                   Color.lerp(_panel, _bgDeep, 0.16)!,
                 ]
-              : [_panel, Color.lerp(_panel, _bgDeep, 0.16)!],
+              : [
+                  Color.lerp(_panel, Colors.white, 0.05)!,
+                  Color.lerp(_panel, _bgDeep, 0.16)!,
+                ],
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: selected ? _accent.withValues(alpha: 0.55) : _strokeSoft,
           width: selected ? 1.4 : 1,
         ),
-        boxShadow: selected
-            ? [
-                BoxShadow(
-                  color: _accent.withValues(alpha: 0.12),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
+        boxShadow: _cardShadows(selected: selected, glow: _accent),
       ),
       child: Material(
         color: Colors.transparent,
