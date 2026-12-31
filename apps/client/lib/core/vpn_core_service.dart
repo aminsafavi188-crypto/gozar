@@ -651,6 +651,10 @@ bool forceStubCore = false;
 /// Test helper: make the stub report a live connection and non-zero stats.
 bool forceStubConnected = false;
 
+/// Test hook: when set, [StubVpnCoreService] instances share this app-prefs
+/// backing store so tests can simulate a previous app session.
+Map<String, dynamic>? stubAppPrefsStore;
+
 /// Common interface used by the UI, whether backed by Rust FFI or the stub.
 abstract class VpnCoreService {
   /// Human-readable label, e.g. `Rust FFI (libvpn_core.so)` or the stub note.
@@ -1795,7 +1799,8 @@ class FfiVpnCoreService implements VpnCoreService {
 /// Pure-Dart fallback mirroring the Rust stub shapes (used on Android in
 /// Phase 0 and whenever `libvpn_core.so` is missing).
 class StubVpnCoreService implements VpnCoreService {
-  final Map<String, dynamic> _appPrefs = <String, dynamic>{};
+  final Map<String, dynamic> _appPrefs =
+      stubAppPrefsStore ?? <String, dynamic>{};
 
   @override
   Future<Map<String, dynamic>> loadAppPrefs() async =>

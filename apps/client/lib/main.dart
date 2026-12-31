@@ -589,6 +589,9 @@ class _HomePageState extends State<HomePage> {
   final _profilesSearchCtrl = TextEditingController();
   // Starred connection targets for the home picker ('p:<id>' / 'c:<id>').
   final List<String> _favoriteOrder = <String>[];
+  // Last target that actually connected ('p:<targetId>' / 'c:<chainId>'),
+  // restored on the home page after restart even when it is not starred.
+  String? _lastConnectedKey;
   String _profilesQuery = '';
   String _profilesEngineFilter = 'all';
   String _profilesSourceFilter = '';
@@ -693,10 +696,44 @@ class _HomePageState extends State<HomePage> {
     unawaited(_saveAppPrefs());
   }
 
+  void _rememberLastConnected(String key) {
+    if (_lastConnectedKey == key) return;
+    _lastConnectedKey = key;
+    unawaited(_saveAppPrefs());
+  }
+
+  /// Resolve a 'p:<targetId>' / 'c:<chainId>' key against the currently
+  /// loaded profiles/chains and select it. Returns true when applied.
+  bool _applyTargetKey(String key) {
+    if (key.startsWith('p:')) {
+      final id = key.substring(2);
+      for (final u in _unifiedProfiles()) {
+        if (u.target.id == id) {
+          _selected = u.target;
+          _powerUsesChain = false;
+          return true;
+        }
+      }
+    } else if (key.startsWith('c:')) {
+      final id = key.substring(2);
+      for (final c in _chains) {
+        if (_chainFavId(c) == id) {
+          _selectedChain = c;
+          _powerUsesChain = true;
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   Future<void> _saveAppPrefs() async {
     try {
       final prefs = await _core.loadAppPrefs();
       prefs['favorite_targets'] = List<String>.from(_favoriteOrder);
+      if (_lastConnectedKey != null) {
+        prefs['last_connected_target'] = _lastConnectedKey;
+      }
       await _core.saveAppPrefs(prefs);
     } catch (_) {}
   }
@@ -723,6 +760,8 @@ class _HomePageState extends State<HomePage> {
       final favList = favRaw is List
           ? favRaw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
           : <String>[];
+      final lastRaw = appPrefs['last_connected_target'];
+      final lastKey = lastRaw is String && lastRaw.isNotEmpty ? lastRaw : null;
       if (!mounted) return;
       setState(() {
         _favoriteOrder
@@ -737,6 +776,12 @@ class _HomePageState extends State<HomePage> {
         _protonProfiles = protonProfiles;
         _chains = chains;
         _subscriptionStates = subscriptionStates;
+        _lastConnectedKey ??= lastKey;
+        if (_selected == null &&
+            _selectedChain == null &&
+            _lastConnectedKey != null) {
+          _applyTargetKey(_lastConnectedKey!);
+        }
         _selected ??= profiles.isEmpty ? null : profiles.first;
         _selectedChain ??= chains.isEmpty ? null : chains.first;
         _loading = false;
@@ -919,6 +964,9 @@ class _HomePageState extends State<HomePage> {
         _busy = false;
         _resetNetworkInfo();
       });
+      _rememberLastConnected(
+        chain != null ? _chainFavKey(chain) : _profileFavKey(profile!),
+      );
       if (result.fallback == 'tun-daemon-unreachable') {
         _showMessage(
           tr(
@@ -1774,29 +1822,38 @@ class _HomePageState extends State<HomePage> {
               ),
             );
 
-            Widget profileTile(_UnifiedProfile u, {required int reorderIndex}) {
+            Widget profileTile(
+              _UnifiedProfile u, {
+              required int reorderIndex,
+              String? badge,
+              bool showDragHandle = true,
+            }) {
               return _TargetSheetTile(
                 icon: _engineIcon(u.engine),
                 title: u.name,
                 subtitle: u.subtitle,
-                badge: u.latencyMs != null
-                    ? '${u.latencyMs}ms'
-                    : u.protocol,
+                badge: badge ??
+                    (u.latencyMs != null ? '${u.latencyMs}ms' : u.protocol),
                 selected: !_powerUsesChain && _selected?.id == u.target.id,
                 onTap: () => selectProfile(u.target),
-                trailing: dragHandle(reorderIndex),
+                trailing: showDragHandle ? dragHandle(reorderIndex) : null,
               );
             }
 
-            Widget chainTile(ChainInfo c, {required int reorderIndex}) {
+            Widget chainTile(
+              ChainInfo c, {
+              required int reorderIndex,
+              String? badge,
+              bool showDragHandle = true,
+            }) {
               return _TargetSheetTile(
                 icon: Icons.link_rounded,
                 title: c.name,
                 subtitle: c.hopLabels.join(' → '),
-                badge: '${c.hopLabels.length} hop',
+                badge: badge ?? '${c.hopLabels.length} hop',
                 selected: _isChainSelected(c),
                 onTap: () => selectChain(c),
-                trailing: dragHandle(reorderIndex),
+                trailing: showDragHandle ? dragHandle(reorderIndex) : null,
               );
             }
 
@@ -1816,6 +1873,34 @@ class _HomePageState extends State<HomePage> {
                 ),
             ];
             final canManage = _profiles.isNotEmpty || _chains.isNotEmpty;
+
+            // Last connected target pinned on top, even when not starred.
+            Widget? lastTile;
+            final lastKey = _lastConnectedKey;
+            if (lastKey != null && !orderedKeys.contains(lastKey)) {
+              final lastBadge = tr('آخرین اتصال', 'Last connected');
+              if (lastKey.startsWith('p:')) {
+                final u = unifiedById[lastKey.substring(2)];
+                if (u != null) {
+                  lastTile = profileTile(
+                    u,
+                    reorderIndex: 0,
+                    badge: lastBadge,
+                    showDragHandle: false,
+                  );
+                }
+              } else if (lastKey.startsWith('c:')) {
+                final c = chainById[lastKey.substring(2)];
+                if (c != null) {
+                  lastTile = chainTile(
+                    c,
+                    reorderIndex: 0,
+                    badge: lastBadge,
+                    showDragHandle: false,
+                  );
+                }
+              }
+            }
 
             return SafeArea(
               child: ConstrainedBox(
@@ -1869,14 +1954,14 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        favWidgets.isEmpty
+                        favWidgets.isEmpty && lastTile == null
                             ? tr(
                                 'در تب پروفایل‌ها کنار هر پروفایل یا زنجیره‌ای که می‌خواهی اینجا باشد ستاره بزن.',
                                 'Star any profile or chain in the Profiles tab to pin it here.',
                               )
                             : tr(
-                                'فقط هدف‌های ستاره‌دار اینجا دیده می‌شوند؛ با ⋮⋮ ترتیبشان را عوض کن.',
-                                'Only starred targets appear here — drag ⋮⋮ to reorder.',
+                                'هدف‌های ستاره‌دار اینجا هستند؛ آخرین اتصال هم بالای لیست می‌ماند. با ⋮⋮ ترتیب ستاره‌دارها را عوض کن.',
+                                'Starred targets live here; your last connection stays pinned on top. Drag ⋮⋮ to reorder starred targets.',
                               ),
                         style: const TextStyle(
                           fontFamily: 'Peyda',
@@ -1885,8 +1970,32 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       const SizedBox(height: 10),
+                      if (lastTile != null) ...[
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.history_rounded,
+                              size: 14,
+                              color: _textDim,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              tr('آخرین اتصال', 'Last connected'),
+                              style: const TextStyle(
+                                fontFamily: 'Peyda',
+                                color: _textDim,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        lastTile,
+                        const SizedBox(height: 4),
+                      ],
                       Flexible(
-                        child: favWidgets.isEmpty
+                        child: favWidgets.isEmpty && lastTile == null
                             ? Center(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -1948,7 +2057,9 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                 ),
                               )
-                            : ReorderableListView.builder(
+                            : favWidgets.isEmpty
+                                ? const SizedBox.shrink()
+                                : ReorderableListView.builder(
                                 padding: EdgeInsets.zero,
                                 buildDefaultDragHandles: false,
                                 itemCount: favWidgets.length,

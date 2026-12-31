@@ -130,4 +130,43 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('home restores the last connected target after restart', (
+    tester,
+  ) async {
+    forceStubCore = true;
+    // Simulate a previous session whose last connection was the stub chain
+    // 'Aether only' (c:aether-only). It is not starred, so it is not in the
+    // favorites list, but the home page must still show it as selected.
+    stubAppPrefsStore = <String, dynamic>{
+      'favorite_targets': <String>[],
+      'last_connected_target': 'c:aether-only',
+    };
+    addTearDown(() {
+      forceStubCore = false;
+      stubAppPrefsStore = null;
+    });
+    tester.view.physicalSize = const ui.Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await _boot(tester);
+    await _settleHome(tester);
+
+    expect(tester.takeException(), isNull);
+    // Hero target is the restored chain, not the first profile.
+    expect(find.text('Aether only'), findsWidgets);
+    expect(find.text('Netherlands · VLESS'), findsNothing);
+
+    // The picker pins the last connection on top even though it is unstarred.
+    await tester.tap(find.text('Aether only').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('آخرین اتصال'), findsWidgets);
+    expect(find.text('Aether only'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }
