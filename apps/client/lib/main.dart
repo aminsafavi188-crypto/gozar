@@ -176,6 +176,9 @@ const Map<String, ({String fa, String en})> _engineDesc = {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // True edge-to-edge so the system navigation bar area shows the app
+  // background instead of a solid scrim band.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Cap the decoded-image cache: full-screen animated layers plus QR/logo
   // images otherwise grow GPU memory unchecked on low-RAM devices.
   PaintingBinding.instance.imageCache.maximumSize = 200;
@@ -2388,8 +2391,16 @@ class _HomePageState extends State<HomePage> {
         gradient: RadialGradient(
           center: const Alignment(-0.65, -0.9),
           radius: 1.45,
-          colors: [_accent.withValues(alpha: 0.11), _bg, _bgDeep],
-          stops: const [0, 0.55, 1],
+          // Multi-stop interpolation: a 3-stop radial gradient shows a
+          // visible ring/band edge where the accent glow fades out.
+          colors: [
+            _accent.withValues(alpha: 0.11),
+            Color.lerp(_accent.withValues(alpha: 0.11), _bg, 0.55)!,
+            _bg,
+            Color.lerp(_bg, _bgDeep, 0.5)!,
+            _bgDeep,
+          ],
+          stops: const [0, 0.32, 0.55, 0.8, 1],
         ),
       ),
       child: Stack(
@@ -8219,26 +8230,7 @@ class _BottomBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-        child: Container(
-          decoration: BoxDecoration(
-            color: _panel.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: _strokeSoft),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.38),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-                spreadRadius: -6,
-              ),
-              BoxShadow(
-                color: _accent.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 4),
-                spreadRadius: -8,
-              ),
-            ],
-          ),
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Row(
           children: [
@@ -9457,7 +9449,7 @@ class _HeroPanel extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [
                       Colors.transparent,
-                      Colors.white.withValues(alpha: 0.16),
+                      Colors.white.withValues(alpha: 0.07),
                       Colors.transparent,
                     ],
                   ),
