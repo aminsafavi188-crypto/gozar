@@ -589,6 +589,8 @@ class _HomePageState extends State<HomePage> {
   String _profilesQuery = '';
   String _profilesEngineFilter = 'all';
   String _profilesSourceFilter = '';
+  bool _subscriptionsExpanded = false;
+  final Set<String> _collapsedProfileGroups = <String>{};
 
   // Built-in subscription state (Patterniha / Mahsa)
   Map<String, dynamic> _subscriptionStates = const {};
@@ -3110,21 +3112,133 @@ class _HomePageState extends State<HomePage> {
 
   Widget _subscriptionsSection() {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    return _SectionCard(
-      icon: Icons.cloud_sync_rounded,
-      accentColor: _accent,
-      title: tr('سابسکریپشن‌ها', 'Subscriptions'),
-      subtitle: tr(
-        'به‌روزرسانی خودکار هر ۶ ساعت · پینگ گروهی',
-        'Auto-updates every 6 hours · group ping',
+    var totalSubProfiles = 0;
+    for (final sub in builtInSubscriptions) {
+      final raw = _subscriptionStates[sub.id];
+      final st = raw is Map ? raw : const {};
+      final stored = (st['count'] as num?)?.toInt() ?? 0;
+      final actual = _profiles.where((p) => p.source == sub.id).length;
+      totalSubProfiles += actual > 0 ? actual : stored;
+    }
+    final busyCount = _subscriptionBusy.length;
+    final subtitle = busyCount > 0
+        ? tr('در حال به‌روزرسانی…', 'Updating…')
+        : tr(
+            '$totalSubProfiles کانفیگ آماده · به‌روزرسانی خودکار هر ۶ ساعت',
+            '$totalSubProfiles profiles ready · auto-updates every 6 hours',
+          );
+    return Container(
+      decoration: BoxDecoration(
+        color: _panel.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _strokeSoft),
       ),
-      children: [
-        for (var i = 0; i < builtInSubscriptions.length; i++) ...[
-          _subscriptionCard(builtInSubscriptions[i], compact),
-          if (i != builtInSubscriptions.length - 1)
-            const SizedBox(height: 10),
+      child: Column(
+        children: [
+          Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => setState(
+                () => _subscriptionsExpanded = !_subscriptionsExpanded,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: _accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: _accent.withValues(alpha: 0.26),
+                        ),
+                      ),
+                      child: busyCount > 0
+                          ? const Padding(
+                              padding: EdgeInsets.all(9),
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              Icons.cloud_sync_rounded,
+                              color: _accent,
+                              size: 18,
+                            ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tr('سابسکریپشن‌ها', 'Subscriptions'),
+                            style: const TextStyle(
+                              fontFamily: 'Arad',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _textDim,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _subscriptionsExpanded
+                          ? tr('بستن', 'Close')
+                          : tr('مدیریت', 'Manage'),
+                      style: TextStyle(
+                        fontFamily: 'Peyda',
+                        color: _accent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(
+                      _subscriptionsExpanded
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 20,
+                      color: _accent,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_subscriptionsExpanded)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                compact ? 10 : 12,
+                2,
+                compact ? 10 : 12,
+                compact ? 10 : 12,
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < builtInSubscriptions.length; i++) ...[
+                    _subscriptionCard(builtInSubscriptions[i], compact),
+                    if (i != builtInSubscriptions.length - 1)
+                      const SizedBox(height: 10),
+                  ],
+                ],
+              ),
+            ),
         ],
-      ],
+      ),
     );
   }
 
@@ -3369,6 +3483,7 @@ class _HomePageState extends State<HomePage> {
     final rows = <(String?, List<_UnifiedProfile>?)>[];
     for (final g in groupOrder) {
       rows.add((g, null));
+      if (q.isEmpty && _collapsedProfileGroups.contains(g)) continue;
       final items = grouped[g]!;
       for (var i = 0; i < items.length; i += cols) {
         rows.add((null, items.sublist(i, (i + cols).clamp(0, items.length))));
@@ -3397,6 +3512,7 @@ class _HomePageState extends State<HomePage> {
       child: _UnifiedProfileCard(
         profile: u,
         selected: _isUnifiedSelected(u),
+        connected: _connected && _isUnifiedSelected(u),
         pinging: u.singBox != null && _pinging.contains(u.id),
         onSelect: () => setState(() {
           _selected = u.target;
@@ -3441,6 +3557,187 @@ class _HomePageState extends State<HomePage> {
       onDelete: () => _deleteChain(c),
     );
 
+    Widget filterChip(String id, String label, IconData icon) {
+      final selected = _profilesEngineFilter == id;
+      final tint = (id == 'all' || id == 'chains')
+          ? _accent
+          : _engineColor(id);
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(13),
+            onTap: () => setState(() => _profilesEngineFilter = id),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              decoration: BoxDecoration(
+                color: selected
+                    ? tint.withValues(alpha: 0.18)
+                    : _panel.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(
+                  color: selected
+                      ? tint.withValues(alpha: 0.5)
+                      : _strokeSoft,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15, color: selected ? tint : _textDim),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: 'Peyda',
+                      fontSize: 11.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? Colors.white : _textDim,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? tint.withValues(alpha: 0.24)
+                          : _panel2.withValues(alpha: 0.75),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${counts[id] ?? 0}',
+                      style: TextStyle(
+                        fontFamily: 'Peyda',
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: selected ? tint : _textDim,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget buildGroupHeader(String g) {
+      final collapsed =
+          q.isEmpty && _collapsedProfileGroups.contains(g);
+      final canPingGroup = g == 'patterniha' || g == 'mahsa';
+      final groupBusy =
+          _subscriptionBusy.contains(g) || _subscriptionPinging.contains(g);
+      final groupPinging = _subscriptionPinging.contains(g);
+      final dotColor = g == 'patterniha'
+          ? const Color(0xFFF472B6)
+          : g == 'mahsa'
+          ? const Color(0xFF34D399)
+          : _accent;
+      return Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => setState(() {
+                    if (q.isNotEmpty) return;
+                    if (!_collapsedProfileGroups.remove(g)) {
+                      _collapsedProfileGroups.add(g);
+                    }
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        AnimatedRotation(
+                          turns: collapsed ? -0.25 : 0,
+                          duration: const Duration(milliseconds: 150),
+                          child: Icon(
+                            Icons.expand_more_rounded,
+                            size: 20,
+                            color: _textDim,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Container(
+                          width: 3,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            color: dotColor,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            groupTitle(g),
+                            style: const TextStyle(
+                              fontFamily: 'Arad',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        countBadge(grouped[g]!.length),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (canPingGroup) ...[
+              const SizedBox(width: 6),
+              TextButton.icon(
+                onPressed: groupBusy
+                    ? null
+                    : () => _pingSubscriptionProfiles(g),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(0, 34),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: const TextStyle(
+                    fontFamily: 'Peyda',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                icon: groupPinging
+                    ? const SizedBox(
+                        width: 13,
+                        height: 13,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.network_ping_rounded, size: 15),
+                label: Text(
+                  groupPinging
+                      ? tr('در حال پینگ…', 'Pinging…')
+                      : tr('پینگ همه', 'Ping all'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -3452,6 +3749,7 @@ class _HomePageState extends State<HomePage> {
                   Expanded(
                     child: TextField(
                       controller: _profilesSearchCtrl,
+                      textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
                         isDense: true,
                         hintText: tr(
@@ -3489,40 +3787,83 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _subscriptionsSection(),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final f in [
-                    ('all', tr('همه', 'All')),
-                    ('chains', tr('زنجیره‌ها', 'Chains')),
-                    ('sing_box', 'sing-box'),
-                    ('xray', 'Xray-core'),
-                    ('aether', 'Aether'),
-                    ('lantern', 'Lantern'),
-                    ('psiphon', 'Psiphon'),
-                    ('proton', 'Proton VPN'),
-                  ])
-                    ChoiceChip(
-                      showCheckmark: false,
-                      label: Text('${f.$2}  ${counts[f.$1] ?? 0}'),
-                      selected: _profilesEngineFilter == f.$1,
-                      onSelected: (_) =>
-                          setState(() => _profilesEngineFilter = f.$1),
-                    ),
-                  if (_profilesSourceFilter.isNotEmpty)
-                    InputChip(
-                      label: Text('${_sourceTitle(_profilesSourceFilter)} ×'),
-                      selected: true,
-                      onSelected: (_) =>
-                          setState(() => _profilesSourceFilter = ''),
-                    ),
-                ],
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 36,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      filterChip('all', tr('همه', 'All'), Icons.grid_view_rounded),
+                      filterChip('chains', tr('زنجیره‌ها', 'Chains'), Icons.link_rounded),
+                      filterChip('sing_box', 'sing-box', _engineIcon('sing_box')),
+                      filterChip('xray', 'Xray', _engineIcon('xray')),
+                      filterChip('aether', 'Aether', _engineIcon('aether')),
+                      filterChip('lantern', 'Lantern', _engineIcon('lantern')),
+                      filterChip('psiphon', 'Psiphon', _engineIcon('psiphon')),
+                      filterChip('proton', 'Proton', _engineIcon('proton')),
+                      if (_profilesSourceFilter.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(13),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(13),
+                              onTap: () => setState(
+                                () => _profilesSourceFilter = '',
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _accent.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(13),
+                                  border: Border.all(
+                                    color: _accent.withValues(alpha: 0.5),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.filter_alt_rounded,
+                                      size: 14,
+                                      color: _accent,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      _sourceTitle(_profilesSourceFilter),
+                                      style: const TextStyle(
+                                        fontFamily: 'Peyda',
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.close_rounded,
+                                      size: 14,
+                                      color: _accent,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 6),
             ],
           ),
         ),
@@ -3656,15 +3997,7 @@ class _HomePageState extends State<HomePage> {
                 itemCount: rows.length,
                 itemBuilder: (context, i) {
                   final (group, items) = rows[i];
-                  if (group != null) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6, bottom: 10),
-                      child: _SectionHeader(
-                        title: groupTitle(group),
-                        trailing: _PillTag('${grouped[group]!.length}'),
-                      ),
-                    );
-                  }
+                  if (group != null) return buildGroupHeader(group);
                   final rowItems = items!;
                   if (cols == 1) return buildCard(rowItems.first);
                   return Padding(
@@ -11274,6 +11607,7 @@ class _UnifiedProfileCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onOpenEngine,
+    this.connected = false,
     this.onPing,
     this.onCopy,
     this.onShare,
@@ -11281,6 +11615,7 @@ class _UnifiedProfileCard extends StatelessWidget {
 
   final _UnifiedProfile profile;
   final bool selected;
+  final bool connected;
   final bool pinging;
   final VoidCallback onSelect;
   final VoidCallback onConnect;
@@ -11309,31 +11644,61 @@ class _UnifiedProfileCard extends StatelessWidget {
     ),
   );
 
+  PopupMenuItem<String> _menuItem(
+    String value,
+    IconData icon,
+    String label, {
+    Color? color,
+    bool enabled = true,
+  }) => PopupMenuItem<String>(
+    value: value,
+    enabled: enabled,
+    height: 42,
+    child: Row(
+      children: [
+        Icon(icon, size: 17, color: color ?? _textDim),
+        const SizedBox(width: 10),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Peyda',
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: color ?? Colors.white,
+          ),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final tint = _engineColor(profile.engine);
-    return Container(
+    final selColor = connected ? _green : _accent;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: selected
-              ? [Color.lerp(_panel, _accent, 0.13)!, _panel]
+              ? [Color.lerp(_panel, selColor, 0.12)!, _panel]
               : [_panel, Color.lerp(_panel, _bgDeep, 0.18)!],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: selected ? _accent.withValues(alpha: 0.55) : _strokeSoft,
+          color: selected
+              ? selColor.withValues(alpha: 0.55)
+              : _strokeSoft,
           width: selected ? 1.4 : 1,
         ),
-        // Only the selected card pays for a blurred shadow; with ~180
-        // subscription profiles, a shadow per card makes scrolling janky.
         boxShadow: selected
             ? [
                 BoxShadow(
-                  color: _accent.withValues(alpha: 0.12),
-                  blurRadius: 22,
+                  color: selColor.withValues(alpha: 0.10),
+                  blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
               ]
@@ -11341,12 +11706,12 @@ class _UnifiedProfileCard extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onSelect,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 13, 14, 10),
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -11354,8 +11719,8 @@ class _UnifiedProfileCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 46,
-                      height: 46,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
@@ -11365,13 +11730,13 @@ class _UnifiedProfileCard extends StatelessWidget {
                             tint.withValues(alpha: 0.08),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: tint.withValues(alpha: 0.28)),
                       ),
                       child: Icon(
                         _engineIcon(profile.engine),
                         color: tint,
-                        size: 22,
+                        size: 21,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -11393,12 +11758,15 @@ class _UnifiedProfileCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              if (selected) ...[
-                                const SizedBox(width: 6),
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  size: 16,
-                                  color: _accent,
+                              if (connected) ...[
+                                const SizedBox(width: 7),
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: _green,
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
                               ],
                             ],
@@ -11412,135 +11780,219 @@ class _UnifiedProfileCard extends StatelessWidget {
                               _tag(_engineLabel(profile.engine), tint),
                               if (profile.protocol.isNotEmpty)
                                 _tag(profile.protocol, _accent),
-                              if (pinging)
-                                const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            profile.subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: 'Peyda',
-                              color: _textDim,
-                              fontSize: 11,
-                              height: 1.35,
+                          Tooltip(
+                            message: profile.subtitle,
+                            child: Text(
+                              profile.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'Peyda',
+                                color: _textDim,
+                                fontSize: 10.5,
+                                height: 1.35,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (profile.latencyMs != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: _LatencyPill(ms: profile.latencyMs!),
-                          ),
-                        _ConnectButton(compact: true, onPressed: onConnect),
-                      ],
-                    ),
+                    if (pinging)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    else if (profile.latencyMs != null)
+                      _LatencyPill(ms: profile.latencyMs!),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _panel2.withValues(alpha: 0.42),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: _strokeSoft),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Material(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(9),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(9),
-                              onTap: onOpenEngine,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 6,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.tune_rounded,
-                                      size: 14,
-                                      color: tint,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Flexible(
-                                      child: Text(
-                                        tr('مدیریت هسته', 'Engine page'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: 'Peyda',
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w600,
-                                          color: _textDim,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                  height: 1,
+                  color: _strokeSoft.withValues(alpha: 0.55),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    Flexible(
+                      child: _SelectPill(
+                        selected: selected,
+                        connected: connected,
+                        color: selColor,
+                        onTap: onSelect,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    if (onPing != null)
+                      _CompactIconAction(
+                        icon: Icons.network_ping_rounded,
+                        tooltip: tr('تست پینگ', 'Ping test'),
+                        color: tint,
+                        onTap: pinging ? null : onPing,
+                      ),
+                    const Spacer(),
+                    _ConnectButton(compact: false, onPressed: onConnect),
+                    const SizedBox(width: 4),
+                    PopupMenuButton<String>(
+                      tooltip: tr('گزینه‌های بیشتر', 'More options'),
+                      padding: EdgeInsets.zero,
+                      elevation: 12,
+                      color: _panel2,
+                      position: PopupMenuPosition.under,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(color: _stroke),
+                      ),
+                      onSelected: (value) {
+                        switch (value) {
+                          case 'ping':
+                            if (!pinging) onPing?.call();
+                          case 'copy':
+                            onCopy?.call();
+                          case 'share':
+                            onShare?.call();
+                          case 'engine':
+                            onOpenEngine();
+                          case 'edit':
+                            onEdit();
+                          case 'delete':
+                            onDelete();
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        if (onPing != null)
+                          _menuItem(
+                            'ping',
+                            Icons.network_ping_rounded,
+                            tr('تست پینگ', 'Ping test'),
+                            enabled: !pinging,
                           ),
+                        if (onCopy != null)
+                          _menuItem(
+                            'copy',
+                            Icons.content_copy_rounded,
+                            tr('کپی لینک', 'Copy URI'),
+                          ),
+                        if (onShare != null)
+                          _menuItem(
+                            'share',
+                            Icons.qr_code_2_rounded,
+                            tr('اشتراک / QR', 'Share / QR'),
+                          ),
+                        _menuItem(
+                          'engine',
+                          Icons.tune_rounded,
+                          tr('صفحه‌ی هسته', 'Engine page'),
+                        ),
+                        _menuItem(
+                          'edit',
+                          Icons.edit_outlined,
+                          tr('ویرایش', 'Edit'),
+                        ),
+                        _menuItem(
+                          'delete',
+                          Icons.delete_outline_rounded,
+                          tr('حذف', 'Delete'),
+                          color: _red,
+                        ),
+                      ],
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: _panel2.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: _strokeSoft),
+                        ),
+                        child: const Icon(
+                          Icons.more_vert_rounded,
+                          size: 18,
+                          color: _textDim,
                         ),
                       ),
-                      if (onPing != null)
-                        _CompactIconAction(
-                          icon: Icons.network_ping_rounded,
-                          tooltip: tr('تست پینگ', 'Ping test'),
-                          onTap: pinging ? null : onPing,
-                        ),
-                      if (onCopy != null)
-                        _CompactIconAction(
-                          icon: Icons.content_copy_rounded,
-                          tooltip: tr('کپی لینک', 'Copy URI'),
-                          onTap: onCopy,
-                        ),
-                      if (onShare != null)
-                        _CompactIconAction(
-                          icon: Icons.qr_code_2_rounded,
-                          tooltip: tr('اشتراک / QR', 'Share / QR'),
-                          onTap: onShare,
-                        ),
-                      _CompactIconAction(
-                        icon: Icons.edit_outlined,
-                        tooltip: tr('ویرایش', 'Edit'),
-                        onTap: onEdit,
-                      ),
-                      _CompactIconAction(
-                        icon: Icons.delete_outline_rounded,
-                        tooltip: tr('حذف', 'Delete'),
-                        color: _red,
-                        onTap: onDelete,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectPill extends StatelessWidget {
+  const _SelectPill({
+    required this.selected,
+    required this.connected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final bool connected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = selected
+        ? (connected ? tr('متصل', 'Connected') : tr('انتخاب شده', 'Selected'))
+        : tr('انتخاب', 'Select');
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(999),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected
+                ? color.withValues(alpha: 0.16)
+                : _panel2.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected
+                  ? color.withValues(alpha: 0.45)
+                  : _strokeSoft,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 15,
+                color: selected ? color : _textDim,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Peyda',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? color : _textDim,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
