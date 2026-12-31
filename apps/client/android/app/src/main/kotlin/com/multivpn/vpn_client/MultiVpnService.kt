@@ -1070,7 +1070,7 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 // are connected, close the sing-box TUN instead of blackholing traffic.
                 Thread {
                     while (true) {
-                        Thread.sleep(1500)
+                        Thread.sleep(5000)
                         if (connectGeneration != seq || statusState != "connected") return@Thread
                         val deadAether = synchronized(sidecarLock) {
                             aetherSidecars.any { !it.running() && !it.restarting }

@@ -175,6 +175,10 @@ const Map<String, ({String fa, String en})> _engineDesc = {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Cap the decoded-image cache: full-screen animated layers plus QR/logo
+  // images otherwise grow GPU memory unchecked on low-RAM devices.
+  PaintingBinding.instance.imageCache.maximumSize = 200;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 << 20;
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -670,6 +674,14 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
       onExitRequested: _onExitRequested,
+      // Stats polling exists only for the visible UI. Pause it while the app
+      // is backgrounded/screen-off (the VPN service keeps tunneling), and
+      // resume on return. This avoids waking the Dart isolate every 2s for
+      // rebuilds nobody can see.
+      onResume: () {
+        if (_connected || _status == 'connecting') _startPolling();
+      },
+      onPause: () => _pollTimer?.cancel(),
     );
     _load();
     _loadSmartMode();
@@ -870,7 +882,7 @@ class _HomePageState extends State<HomePage> {
         if (!mounted) return;
         final sig =
             '${engines.map((e) => '${e.kind}:${e.statusState}').join(',')}|'
-            '${stats.downBytes}|${stats.upBytes}|${stats.uptimeSecs}';
+            '${stats.downBytes}|${stats.upBytes}|${stats.uptimeSecs ~/ 5}';
         if (sig == _lastPollSig) {
           return; // nothing changed: skip rebuild (no jank)
         }
@@ -8698,22 +8710,35 @@ class _LiveDot extends StatefulWidget {
   State<_LiveDot> createState() => _LiveDotState();
 }
 
-class _LiveDotState extends State<_LiveDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  );
+class _LiveDotState extends State<_LiveDot> {
+  // Timer-stepped pulse instead of an AnimationController: a vsync ticker
+  // forces a full frame render 60x/s for the entire page even when only this
+  // 7px dot changes. Stepping at 4fps limits repaint to the dot's own
+  // RepaintBoundary a few times per second.
+  static const int _steps = 6;
+  Timer? _timer;
+  int _step = 0;
+  bool _up = true;
   bool _configured = false;
 
   void _configure() {
+    _timer?.cancel();
+    _timer = null;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    if (reduce || !widget.pulsing) {
-      _c.stop();
-      _c.value = 0.5;
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
-    }
+    if (reduce || !widget.pulsing) return;
+    _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (!mounted) return;
+      setState(() {
+        _step += _up ? 1 : -1;
+        if (_step >= _steps) {
+          _step = _steps;
+          _up = false;
+        } else if (_step <= 0) {
+          _step = 0;
+          _up = true;
+        }
+      });
+    });
   }
 
   @override
@@ -8728,24 +8753,26 @@ class _LiveDotState extends State<_LiveDot>
   @override
   void didUpdateWidget(covariant _LiveDot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.pulsing != widget.pulsing) _configure();
+    if (oldWidget.pulsing != widget.pulsing) {
+      _step = 0;
+      _up = true;
+      _configure();
+    }
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final pulse = widget.pulsing
-            ? Curves.easeInOut.transform(_c.value)
-            : 0.0;
-        return Container(
+    final pulse = widget.pulsing
+        ? Curves.easeInOut.transform(_step / _steps)
+        : 0.0;
+    return RepaintBoundary(
+      child: Container(
           width: widget.size,
           height: widget.size,
           decoration: BoxDecoration(
@@ -8759,8 +8786,7 @@ class _LiveDotState extends State<_LiveDot>
               ),
             ],
           ),
-        );
-      },
+        ),
     );
   }
 }
@@ -8785,22 +8811,29 @@ class _AmbientAurora extends StatefulWidget {
   State<_AmbientAurora> createState() => _AmbientAuroraState();
 }
 
-class _AmbientAuroraState extends State<_AmbientAurora>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 18),
-  );
+class _AmbientAuroraState extends State<_AmbientAurora> {
+  // Timer-stepped at 5fps (90 steps x 200ms = 18s loop) instead of a vsync
+  // AnimationController. A ticking controller forces Flutter to render a
+  // frame 60x/s for the whole page even though the blobs barely move; the
+  // timer only schedules frames when the picture actually changes.
+  static const double _stepDt = 1 / 90;
+  Timer? _timer;
+  double _t = 0;
   bool _configured = false;
 
   void _configure() {
+    _timer?.cancel();
+    _timer = null;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    if (reduce || !widget.animating) {
-      _c.stop();
-      if (reduce) _c.value = 0.25;
-    } else if (!_c.isAnimating) {
-      _c.repeat();
+    if (reduce) {
+      _t = 0.25;
+      return;
     }
+    if (!widget.animating) return;
+    _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      if (!mounted) return;
+      setState(() => _t = (_t + _stepDt) % 1.0);
+    });
   }
 
   @override
@@ -8819,24 +8852,21 @@ class _AmbientAuroraState extends State<_AmbientAurora>
 
   @override
   void dispose() {
-    _c.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) => CustomPaint(
-          painter: _AmbientAuroraPainter(
-            t: _c.value,
-            primary: widget.primary,
-            secondary: widget.secondary,
-            intensity: widget.intensity,
-          ),
-          size: Size.infinite,
+      child: CustomPaint(
+        painter: _AmbientAuroraPainter(
+          t: _t,
+          primary: widget.primary,
+          secondary: widget.secondary,
+          intensity: widget.intensity,
         ),
+        size: Size.infinite,
       ),
     );
   }
@@ -10166,10 +10196,14 @@ class _PowerButton extends StatefulWidget {
   State<_PowerButton> createState() => _PowerButtonState();
 }
 
-class _PowerButtonState extends State<_PowerButton>
-    with TickerProviderStateMixin {
-  late final AnimationController _halo;
-  late final AnimationController _breathe;
+class _PowerButtonState extends State<_PowerButton> {
+  // Timer-stepped halo/breathe instead of vsync AnimationControllers: a
+  // repeating ticker forced a hero repaint 60x/s for the whole session.
+  // Steps at 5-10fps are visually identical for these slow pulses.
+  Timer? _timer;
+  double _haloT = 0;
+  double _breatheT = 0;
+  bool _breatheUp = true;
   bool _pressed = false;
   bool _reduceMotion = false;
 
@@ -10179,40 +10213,48 @@ class _PowerButtonState extends State<_PowerButton>
   @override
   void initState() {
     super.initState();
-    _halo = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1300),
-    );
-    _breathe = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2600),
-    );
     _syncMotion();
   }
 
   void _syncMotion() {
+    _timer?.cancel();
+    _timer = null;
     if (_reduceMotion) {
-      _halo.stop();
-      _halo.value = 0;
-      _breathe.stop();
-      _breathe.value = 0.5;
+      _haloT = 0;
+      _breatheT = 0.5;
       return;
     }
     if (_connecting) {
-      _halo.duration = const Duration(milliseconds: 1400);
-      _halo.repeat();
-      _breathe.stop();
-      _breathe.value = 0;
+      _haloT = 0;
+      _breatheT = 0;
+      _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        if (!mounted) return;
+        setState(() => _haloT = (_haloT + 1 / 14) % 1.0);
+      });
     } else if (_connected) {
-      // One crisp arrival ripple, then a calm breathing halo.
-      _halo.duration = const Duration(milliseconds: 1200);
-      _halo.forward(from: 0);
-      _breathe.repeat(reverse: true);
+      // One crisp arrival ripple (1.2s), then a calm breathing halo.
+      _haloT = 0;
+      _breatheT = 0;
+      _breatheUp = true;
+      _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+        if (!mounted) return;
+        setState(() {
+          if (_haloT < 1) {
+            _haloT = (_haloT + 1 / 6).clamp(0.0, 1.0);
+          }
+          _breatheT += (_breatheUp ? 1 : -1) / 13;
+          if (_breatheT >= 1) {
+            _breatheT = 1;
+            _breatheUp = false;
+          } else if (_breatheT <= 0) {
+            _breatheT = 0;
+            _breatheUp = true;
+          }
+        });
+      });
     } else {
-      _halo.stop();
-      _halo.value = 0;
-      _breathe.stop();
-      _breathe.value = 0;
+      _haloT = 0;
+      _breatheT = 0;
     }
   }
 
@@ -10233,8 +10275,7 @@ class _PowerButtonState extends State<_PowerButton>
 
   @override
   void dispose() {
-    _halo.dispose();
-    _breathe.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -10271,15 +10312,12 @@ class _PowerButtonState extends State<_PowerButton>
           children: [
             Positioned.fill(
               child: RepaintBoundary(
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_halo, _breathe]),
-                  builder: (context, _) => CustomPaint(
-                    painter: _PowerHaloPainter(
-                      t: _halo.value,
-                      breathe: _breathe.value,
-                      color: color,
-                      status: widget.status,
-                    ),
+                child: CustomPaint(
+                  painter: _PowerHaloPainter(
+                    t: _haloT,
+                    breathe: _breatheT,
+                    color: color,
+                    status: widget.status,
                   ),
                 ),
               ),
