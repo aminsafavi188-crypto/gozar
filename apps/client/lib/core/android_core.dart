@@ -397,19 +397,273 @@ class AndroidChannelVpnCoreService implements VpnCoreService {
   @override
   Future<AetherProfileInfo?> parseAetherUri(String uri) async => null;
 
+  Future<Map<String, dynamic>> _readJsonMap(String filename) async {
+    await _dir();
+    final raw = await _secureRead(filename);
+    if (raw == null || raw.isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
+
+  Future<void> _writeJsonMap(String filename, Map<String, dynamic> map) async {
+    await _dir();
+    await _secureWrite(filename, jsonEncode(map));
+  }
+
+  String _uriKey(String uri) => uri.split('#').first.trim();
+
+  List<String> _decodeTextLines(String text) {
+    final t = text.trim();
+    if (t.isEmpty) return const [];
+    if (!t.contains('://')) {
+      final norm = t.replaceAll(RegExp(r'\s+'), '').replaceAll(RegExp(r'=+$'), '');
+      final padded = norm.length % 4 == 0
+          ? norm
+          : norm + ('=' * (4 - norm.length % 4));
+      String? decoded;
+      try {
+        decoded = utf8.decode(base64Decode(padded));
+      } catch (_) {
+        try {
+          decoded = utf8.decode(base64Decode(base64Url.normalize(norm)));
+        } catch (_) {}
+      }
+      if (decoded != null && decoded.contains('://')) {
+        return decoded
+            .split(RegExp(r'\r?\n'))
+            .map((l) => l.trim())
+            .toList();
+      }
+    }
+    return t.split(RegExp(r'\r?\n')).map((l) => l.trim()).toList();
+  }
+
+  Map<String, dynamic>? _parseShareUri(String trimmed) {
+    final idx = trimmed.indexOf('://');
+    if (idx <= 0) return null;
+    final scheme = trimmed.substring(0, idx).toLowerCase();
+    final engine = _engineForScheme(scheme);
+    if (engine == null) return null;
+    final server = _serverFromUri(trimmed);
+    final hashIdx = trimmed.indexOf('#');
+    String name;
+    if (hashIdx >= 0 && hashIdx + 1 < trimmed.length) {
+      try {
+        name = Uri.decodeComponent(trimmed.substring(hashIdx + 1)).trim();
+      } catch (_) {
+        name = trimmed.substring(hashIdx + 1).trim();
+      }
+    } else {
+      name = server.isNotEmpty
+          ? '${scheme.toUpperCase()} · $server'
+          : scheme.toUpperCase();
+    }
+    if (name.isEmpty) {
+      name = server.isNotEmpty
+          ? '${scheme.toUpperCase()} · $server'
+          : scheme.toUpperCase();
+    }
+    final id = _slug(name, scheme);
+    return <String, dynamic>{
+      'id': id,
+      'name': name,
+      'engine': engine,
+      'server': server,
+      'uri': trimmed,
+      'source': '',
+      'latency_ms': null,
+    };
+  }
+
+  String _uniqueIdAgainst(String base, Set<String> used) {
+    if (!used.contains(base)) return base;
+    for (var n = 2; n < 1000; n++) {
+      final candidate = '$base-$n';
+      if (!used.contains(candidate)) return candidate;
+    }
+    return '$base-${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
+  }
+
   @override
   Future<Map<String, dynamic>> syncSubscription({
     required String source,
     required List<String> texts,
     bool full = true,
-  }) async => const {'ok': false, 'error': 'subscriptions_desktop_only'};
+  }) async {
+    final src = source.trim();
+    if (src.isEmpty) return {'ok': false, 'error': 'source is required'};
+    final profiles = await _readList('profiles.json');
+    final kept = <Map<String, dynamic>>[];
+    final oldSame = <String, Map<String, dynamic>>{};
+    for (final p in profiles) {
+      if ((p['source'] as String? ?? '') == src) {
+        oldSame[_uriKey(p['uri'] as String? ?? '')] =
+            Map<String, dynamic>.from(p);
+      } else {
+        kept.add(Map<String, dynamic>.from(p));
+      }
+    }
+    final usedIds = <String>{
+      for (final p in kept) (p['id'] as String? ?? '').trim(),
+    };
+    final newSame = <Map<String, dynamic>>[];
+    final seen = <String>{};
+    var added = 0;
+    var updated = 0;
+    var skipped = 0;
+    for (final text in texts) {
+      for (final raw in _decodeTextLines(text)) {
+        final l = raw.trim();
+        if (l.isEmpty || l.startsWith('#') || l.startsWith('//')) continue;
+        if (!l.contains('://') ||
+            l.startsWith('http://') ||
+            l.startsWith('https://')) {
+          skipped++;
+          continue;
+        }
+        final key = _uriKey(l);
+        if (!seen.add(key)) {
+          skipped++;
+          continue;
+        }
+        final parsed = _parseShareUri(l);
+        if (parsed == null) {
+          skipped++;
+          continue;
+        }
+        // Adopt a manual profile with the same URI into this subscription;
+        // links owned by another subscription are left untouched.
+        final adoptIdx = kept.indexWhere(
+          (p) =>
+              (p['source'] as String? ?? '').isEmpty &&
+              _uriKey(p['uri'] as String? ?? '') == key,
+        );
+        if (adoptIdx >= 0) {
+          oldSame[key] = kept.removeAt(adoptIdx);
+        }
+        final old = oldSame.remove(key);
+        if (old != null) {
+          final changed =
+              old['name'] != parsed['name'] ||
+              old['engine'] != parsed['engine'] ||
+              old['server'] != parsed['server'] ||
+              old['uri'] != l ||
+              (old['source'] as String? ?? '') != src;
+          old['name'] = parsed['name'];
+          old['engine'] = parsed['engine'];
+          old['server'] = parsed['server'];
+          old['uri'] = l;
+          old['source'] = src;
+          newSame.add(old);
+          if (changed) updated++;
+        } else {
+          final p = Map<String, dynamic>.from(parsed);
+          final id = _uniqueIdAgainst(p['id'] as String? ?? '', usedIds);
+          p['id'] = id;
+          usedIds.add(id);
+          p['source'] = src;
+          p['latency_ms'] = null;
+          newSame.add(p);
+          added++;
+        }
+      }
+    }
+    if (newSame.isEmpty) {
+      return {'ok': false, 'error': 'no valid configs found'};
+    }
+    var removed = 0;
+    if (full) {
+      removed = oldSame.length;
+    } else {
+      final present = newSame
+          .map((p) => _uriKey(p['uri'] as String? ?? ''))
+          .toSet();
+      for (final e in oldSame.entries) {
+        if (!present.contains(e.key)) newSame.add(e.value);
+      }
+    }
+    kept.addAll(newSame);
+    await _writeList('profiles.json', kept);
+    final count = kept.where((p) => p['source'] == src).length;
+    final states = await _readJsonMap('subscriptions.json');
+    states[src] = <String, dynamic>{
+      'last_updated': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      'count': count,
+    };
+    await _writeJsonMap('subscriptions.json', states);
+    return <String, dynamic>{
+      'ok': true,
+      'added': added,
+      'updated': updated,
+      'removed': removed,
+      'total': count,
+      'skipped': skipped,
+      'states': states,
+    };
+  }
 
   @override
-  Future<Map<String, dynamic>> subscriptionStates() async =>
-      const <String, dynamic>{};
+  Future<Map<String, dynamic>> subscriptionStates() async {
+    final states = await _readJsonMap('subscriptions.json');
+    return Map<String, dynamic>.from(states);
+  }
 
   @override
-  Future<Map<String, int?>> pingProfiles(List<String> ids) async => const {};
+  Future<Map<String, int?>> pingProfiles(List<String> ids) async {
+    if (ids.isEmpty) return const {};
+    final list = await _readList('profiles.json');
+    final indexById = <String, int>{};
+    for (var i = 0; i < list.length; i++) {
+      final id = list[i]['id'] as String? ?? '';
+      if (ids.contains(id)) indexById[id] = i;
+    }
+    Future<MapEntry<String, int?>> pingOne(String id) async {
+      final idx = indexById[id];
+      if (idx == null) return MapEntry(id, null);
+      final uri = list[idx]['uri'] as String? ?? '';
+      final server = _serverFromUri(uri);
+      final hostPort = server.isNotEmpty
+          ? server
+          : (list[idx]['server'] as String? ?? '');
+      if (hostPort.isEmpty) return MapEntry(id, null);
+      var host = hostPort;
+      var port = 443;
+      final cIdx = hostPort.lastIndexOf(':');
+      if (cIdx > 0 && !hostPort.endsWith(']')) {
+        host = hostPort.substring(0, cIdx).replaceAll('[', '').replaceAll(']', '');
+        port = int.tryParse(hostPort.substring(cIdx + 1)) ?? 443;
+      }
+      final sw = Stopwatch()..start();
+      try {
+        final sock = await Socket.connect(
+          host,
+          port,
+          timeout: const Duration(seconds: 4),
+        );
+        sw.stop();
+        sock.destroy();
+        return MapEntry(id, sw.elapsedMilliseconds);
+      } catch (_) {
+        return MapEntry(id, null);
+      }
+    }
+
+    final entries = await Future.wait(indexById.keys.map(pingOne));
+    final out = <String, int?>{};
+    var dirty = false;
+    for (final e in entries) {
+      out[e.key] = e.value;
+      if (e.value != null) {
+        list[indexById[e.key]!]['latency_ms'] = e.value;
+        dirty = true;
+      }
+    }
+    if (dirty) await _writeList('profiles.json', list);
+    return out;
+  }
 
   @override
   Future<ProfileInfo?> addProfile(String uri) async {

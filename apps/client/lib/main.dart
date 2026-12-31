@@ -1098,33 +1098,62 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<String?> _fetchSubscription(String url) async {
-    // On desktop, only route through the local proxy while a proxy-mode
-    // tunnel is actually connected; subscription updates must also work
-    // before connecting (e.g. auto-update on startup).
+    // Subscription updates must work before connecting, when connected via
+    // TUN/proxy, and through a third-party VPN. Try a direct request and a
+    // local mixed-proxy request in the most useful order and keep whichever
+    // succeeds first.
     final s = settingsNotifier.value;
-    final direct = !Platform.isAndroid && !(_connected && s.mode == 'proxy');
-    final client = direct
-        ? (HttpClient()..connectionTimeout = const Duration(seconds: 6))
-        : _buildHttpClient();
-    try {
-      final req = await client
-          .getUrl(Uri.parse(url))
-          .timeout(const Duration(seconds: 8));
-      req.headers.set(HttpHeaders.userAgentHeader, 'v2rayN/6.0');
-      final resp = await req.close().timeout(const Duration(seconds: 8));
-      if (resp.statusCode != 200) {
-        await resp.drain<void>().catchError((_) {});
-        return null;
-      }
-      return await resp
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 12));
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
+    final lanternActive = _engines.any(
+      (e) => e.kind == 'lantern' && e.statusState == 'connected',
+    );
+    HttpClient directClient() =>
+        HttpClient()..connectionTimeout = const Duration(seconds: 5);
+    HttpClient proxyClient() {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 5);
+      client.findProxy = (_) => 'PROXY 127.0.0.1:${s.mixedPort}';
+      return client;
     }
+
+    Future<String?> attempt(HttpClient client) async {
+      try {
+        final req = await client
+            .getUrl(Uri.parse(url))
+            .timeout(const Duration(seconds: 6));
+        req.headers.set(HttpHeaders.userAgentHeader, 'v2rayN/6.0');
+        final resp = await req.close().timeout(const Duration(seconds: 6));
+        if (resp.statusCode != 200) {
+          await resp.drain<void>().catchError((_) {});
+          return null;
+        }
+        final body = await resp
+            .transform(utf8.decoder)
+            .join()
+            .timeout(const Duration(seconds: 10));
+        return body.trim().isEmpty ? null : body;
+      } catch (_) {
+        return null;
+      } finally {
+        client.close(force: true);
+      }
+    }
+
+    // Connected through Gozar's own MultiVpnService (TUN) excludes this app
+    // from the VPN, so the local mixed inbound is the route that goes through
+    // the tunnel. Lantern has no mixed inbound; direct is the only option.
+    final proxyFirst =
+        _connected &&
+        !lanternActive &&
+        (Platform.isAndroid || s.mode == 'proxy');
+    final clients = <HttpClient>[
+      if (proxyFirst) proxyClient() else directClient(),
+      if (!lanternActive) proxyFirst ? directClient() : proxyClient(),
+    ];
+    for (final client in clients) {
+      final body = await attempt(client);
+      if (body != null) return body;
+    }
+    return null;
   }
 
   String _sourceTitle(String source) {
@@ -1229,7 +1258,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _autoUpdateSubscriptions() async {
-    if (Platform.isAndroid) return;
     if (forceStubCore || _core.sourceLabel.startsWith('Dart stub')) return;
     if (!mounted) return;
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
