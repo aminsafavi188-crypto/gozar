@@ -7,6 +7,37 @@ part of 'main.dart';
 // TUN via `addDisallowedApplication` so they remain 100% outside the VPN.
 // ---------------------------------------------------------------------------
 
+class _AppIcon extends StatelessWidget {
+  const _AppIcon({required this.app, this.size = 38});
+  final InstalledAppInfo app;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final b64 = app.iconB64;
+    final fallback = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: _panel2,
+        borderRadius: BorderRadius.circular(size * 0.28),
+      ),
+      child: Icon(Icons.android_rounded, size: size * 0.55, color: _textDim),
+    );
+    if (b64 == null || b64.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.28),
+      child: Image.memory(
+        base64Decode(b64),
+        width: size,
+        height: size,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => fallback,
+      ),
+    );
+  }
+}
+
 class _SmartRoutingPage extends StatefulWidget {
   const _SmartRoutingPage({
     required this.core,
@@ -230,6 +261,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
   @override
   Widget build(BuildContext context) {
     final irCount = _apps.where((a) => a.isIranian).length;
+    final appByPkg = {for (final a in _apps) a.packageName: a};
     final targetItems = _targets.isEmpty ? [SmartRouteTarget.direct] : _targets;
     final selectedDefault = targetItems
             .where((t) => t.key == _config.defaultTarget.key)
@@ -237,52 +269,13 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
         SmartRouteTarget.direct;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header
-          Row(
-            children: [
-              if (widget.onBack != null)
-                IconButton(
-                  onPressed: widget.onBack,
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('مسیریابی هوشمند اپ‌ها', 'Smart App Routing'),
-                      style: const TextStyle(
-                        fontFamily: 'Arad',
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      tr(
-                        'هر گروه از اپ‌ها می‌تواند هم‌زمان از کانفیگ، چین یا مسیر مستقیم خودش برود.',
-                        'Route different app groups simultaneously to configs, chains, or direct.',
-                      ),
-                      style: const TextStyle(fontSize: 11, color: _textDim),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: tr('به‌روزرسانی لیست اپ‌ها', 'Refresh apps'),
-                onPressed: _load,
-                icon: const Icon(Icons.refresh_rounded, size: 20),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
           // Mode switch card (Full Tunnel vs Smart Routing)
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: _panel,
               borderRadius: BorderRadius.circular(20),
@@ -301,7 +294,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 Row(
                   children: [
                     Expanded(
@@ -327,7 +320,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -372,7 +365,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
 
           // Iranian apps full bypass card
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: _panel,
               borderRadius: BorderRadius.circular(20),
@@ -385,6 +378,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  dense: true,
                   value: _config.iranianBypass,
                   onChanged: (v) => _updateConfig(_config.copyWith(iranianBypass: v)),
                   title: Text(
@@ -401,6 +395,8 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                       'Iranian & banking apps stay 100% outside the VPN TUN so they cannot detect VPN usage.',
                     ),
                     style: const TextStyle(fontSize: 10.5, color: _textDim, height: 1.4),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -421,7 +417,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
 
           // Default route card
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: _panel,
               borderRadius: BorderRadius.circular(20),
@@ -434,6 +430,7 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
               decoration: InputDecoration(
                 labelText: tr('مسیر پیش‌فرض (بقیهٔ اپ‌ها)', 'Default route (all other apps)'),
                 isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
               ),
               items: [
                 for (final t in targetItems)
@@ -465,6 +462,11 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: tr('به‌روزرسانی لیست اپ‌ها', 'Refresh apps'),
+                onPressed: _load,
+                icon: const Icon(Icons.refresh_rounded, size: 20),
               ),
               FilledButton.tonalIcon(
                 onPressed: () => _editRule(null),
@@ -564,9 +566,18 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
                                 color: _panel2,
                                 borderRadius: BorderRadius.circular(999),
                               ),
-                              child: Text(
-                                _appLabel(pkg),
-                                style: const TextStyle(fontSize: 10, color: _textDim),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (appByPkg[pkg]?.iconB64 != null) ...[
+                                    _AppIcon(app: appByPkg[pkg]!, size: 16),
+                                    const SizedBox(width: 5),
+                                  ],
+                                  Text(
+                                    _appLabel(pkg),
+                                    style: const TextStyle(fontSize: 10, color: _textDim),
+                                  ),
+                                ],
                               ),
                             ),
                           if (rule.packages.length > 6)
@@ -747,9 +758,16 @@ class _SmartRuleDialogState extends State<_SmartRuleDialog> {
                       itemBuilder: (ctx, i) {
                         final app = filtered[i];
                         final checked = _selected.contains(app.packageName);
-                        return CheckboxListTile(
+                        void toggle() => setState(() {
+                              if (checked) {
+                                _selected.remove(app.packageName);
+                              } else {
+                                _selected.add(app.packageName);
+                              }
+                            });
+                        return ListTile(
                           dense: true,
-                          value: checked,
+                          leading: _AppIcon(app: app),
                           title: Text(
                             app.label,
                             overflow: TextOverflow.ellipsis,
@@ -762,13 +780,11 @@ class _SmartRuleDialogState extends State<_SmartRuleDialog> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 9.5, color: _textDim),
                           ),
-                          onChanged: (v) => setState(() {
-                            if (v == true) {
-                              _selected.add(app.packageName);
-                            } else {
-                              _selected.remove(app.packageName);
-                            }
-                          }),
+                          trailing: Checkbox(
+                            value: checked,
+                            onChanged: (_) => toggle(),
+                          ),
+                          onTap: toggle,
                         );
                       },
                     ),

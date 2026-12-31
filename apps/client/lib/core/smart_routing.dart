@@ -6,11 +6,15 @@ class InstalledAppInfo {
     required this.packageName,
     required this.label,
     this.isSystem = false,
+    this.iconB64,
   });
 
   final String packageName;
   final String label;
   final bool isSystem;
+
+  /// 72px PNG icon, base64-encoded by the native bridge (null if missing).
+  final String? iconB64;
 
   bool get isIranian => isIranianPackage(packageName);
 
@@ -18,6 +22,9 @@ class InstalledAppInfo {
         packageName: (j['package'] as String? ?? '').trim(),
         label: (j['label'] as String? ?? '').trim(),
         isSystem: j['system'] == true,
+        iconB64: (j['icon'] is String && (j['icon'] as String).isNotEmpty)
+            ? j['icon'] as String
+            : null,
       );
 }
 

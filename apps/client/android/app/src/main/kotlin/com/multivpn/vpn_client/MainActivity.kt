@@ -3,15 +3,19 @@ package com.multivpn.vpn_client
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.util.Base64
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -242,27 +246,40 @@ class MainActivity : FlutterActivity() {
                     "list_installed_apps" -> Thread {
                         try {
                             val pm = packageManager
-                            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                            val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+                            // Every installed package (not only launcher-visible
+                            // ones) so split-tunnel pickers never miss apps.
+                            // Requires QUERY_ALL_PACKAGES (see manifest).
+                            @Suppress("DEPRECATION")
+                            val all = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
                             } else {
-                                @Suppress("DEPRECATION")
-                                pm.queryIntentActivities(intent, 0)
+                                pm.getInstalledApplications(0)
                             }
-                            val seen = HashSet<String>()
                             val list = mutableListOf<Map<String, Any?>>()
-                            for (ri in resolved) {
-                                val info = ri.activityInfo?.applicationInfo ?: continue
+                            for (info in all) {
                                 val pkg = info.packageName ?: continue
-                                if (pkg == packageName || !seen.add(pkg)) continue
-                                val label = runCatching { ri.loadLabel(pm).toString() }.getOrDefault(pkg)
+                                if (pkg == packageName) continue
+                                val label = runCatching { info.loadLabel(pm).toString() }.getOrDefault(pkg)
                                 val isSystem = (info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 &&
                                     (info.flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
+                                val iconB64 = runCatching {
+                                    val d = info.loadIcon(pm) ?: return@runCatching null
+                                    val size = 72
+                                    val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+                                    val canvas = Canvas(bmp)
+                                    d.setBounds(0, 0, size, size)
+                                    d.draw(canvas)
+                                    val baos = ByteArrayOutputStream()
+                                    bmp.compress(Bitmap.CompressFormat.PNG, 60, baos)
+                                    bmp.recycle()
+                                    Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+                                }.getOrNull()
                                 list.add(
                                     mapOf(
                                         "package" to pkg,
                                         "label" to label.ifBlank { pkg },
                                         "system" to isSystem,
+                                        "icon" to iconB64,
                                     ),
                                 )
                             }
