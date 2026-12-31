@@ -1,5 +1,6 @@
 # --- secrets (never commit) ---
 key.properties
+*.jks
 local.properties
 *.keys
 aether-masque.toml
