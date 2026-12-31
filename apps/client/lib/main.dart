@@ -47,6 +47,7 @@ const _strokeSoft = Color(0x1FFFFFFF);
 
 const Map<String, Color> _accents = {
   'purple': Color(0xFFC084FC),
+  'deep_purple': Color(0xFF7C3AED),
   'blue': Color(0xFF60A5FA),
   'green': Color(0xFF4ADE80),
   'teal': Color(0xFF2DD4BF),
@@ -7223,6 +7224,7 @@ class _SettingsPageState extends State<_SettingsPage> {
 
   String _accentName(String key) => switch (key) {
     'purple' => tr('بنفش', 'Purple'),
+    'deep_purple' => tr('بنفش تیره', 'Deep purple'),
     'blue' => tr('آبی', 'Blue'),
     'green' => tr('سبز', 'Green'),
     'teal' => tr('فیروزه‌ای', 'Teal'),
@@ -8913,20 +8915,6 @@ class _AmbientAuroraPainter extends CustomPainter {
       size.width * 0.55,
       Colors.white.withValues(alpha: 0.035 * intensity),
     );
-    // Subtle drifting star-like sparkles.
-    final spark = Paint();
-    for (var i = 0; i < 7; i++) {
-      final ang = a1 * (0.6 + (i % 3) * 0.2) + i * 1.9;
-      final rx = size.width * (0.14 + (i % 4) * 0.09);
-      final ry = size.height * (0.16 + (i % 3) * 0.10);
-      final cx = size.width * 0.5 + math.cos(ang) * rx;
-      final cy = size.height * 0.5 + math.sin(ang * 1.2) * ry;
-      final twinkle = 0.45 + 0.55 * math.sin(a1 * 1.7 + i * 1.3).abs();
-      spark.color = Colors.white.withValues(
-        alpha: (0.11 * twinkle * intensity).clamp(0.0, 1.0),
-      );
-      canvas.drawCircle(Offset(cx, cy), i.isEven ? 1.7 : 1.1, spark);
-    }
   }
 
   void _blob(Canvas canvas, Offset center, double radius, Color color) {

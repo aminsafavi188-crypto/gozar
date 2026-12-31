@@ -1102,7 +1102,8 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     }
                 }.start()
                 // Aether keepalive + data-plane health monitor: sends a tiny HTTP HEAD
-                // to 1.1.1.1:80 every 5s through each running Aether SOCKS5 listener.
+                // to 1.1.1.1:80 every 7s when healthy (3s while suspicious) through
+                // each running Aether SOCKS5 listener.
                 // This keeps aggressive carrier UDP/CGNAT mappings continuously warm
                 // (well inside Aether's 15s STUN idle / 20s QUIC keepalive window) and
                 // detects silent stalls; on a sustained stall (>=18s, >=3 fails) it
@@ -1114,7 +1115,7 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                         val failSince = mutableMapOf<AetherSidecar, Long>()
                         val failCount = mutableMapOf<AetherSidecar, Int>()
                         val healHistory = mutableMapOf<AetherSidecar, MutableList<Long>>()
-                        var sleepMs = 5_000L
+                        var sleepMs = 7_000L
                         while (true) {
                             var remaining = sleepMs
                             while (remaining > 0L) {
@@ -1191,7 +1192,7 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                                     }
                                 }
                             }
-                            sleepMs = if (anyFailed) 3_000L else 5_000L
+                            sleepMs = if (anyFailed) 3_000L else 7_000L
                         }
                     }.apply { isDaemon = true }.start()
                 }
