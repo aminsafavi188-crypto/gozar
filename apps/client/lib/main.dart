@@ -681,7 +681,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   String _profileFavKey(ProfileInfo p) => 'p:${p.id}';
-  String _chainFavKey(ChainInfo c) => 'c:${c.id.isNotEmpty ? c.id : c.name}';
+  String _chainFavId(ChainInfo c) => c.id.isNotEmpty ? c.id : c.name;
+  String _chainFavKey(ChainInfo c) => 'c:${_chainFavId(c)}';
   bool _isProfileFavorite(ProfileInfo p) => _favoriteOrder.contains(_profileFavKey(p));
   bool _isChainFavorite(ChainInfo c) => _favoriteOrder.contains(_chainFavKey(c));
 
@@ -1727,18 +1728,19 @@ class _HomePageState extends State<HomePage> {
               setSheetState(() {});
             }
 
-            final profileById = <String, ProfileInfo>{
-              for (final p in _profiles) p.id: p,
+            final unified = _unifiedProfiles();
+            final unifiedById = <String, _UnifiedProfile>{
+              for (final u in unified) u.target.id: u,
             };
-            final chainByKey = <String, ChainInfo>{
-              for (final c in _chains) _chainFavKey(c): c,
+            final chainById = <String, ChainInfo>{
+              for (final c in _chains) _chainFavId(c): c,
             };
             final orderedKeys = <String>[
               for (final k in _favoriteOrder)
                 if ((k.startsWith('p:') &&
-                        profileById.containsKey(k.substring(2))) ||
+                        unifiedById.containsKey(k.substring(2))) ||
                     (k.startsWith('c:') &&
-                        chainByKey.containsKey(k.substring(2))))
+                        chainById.containsKey(k.substring(2))))
                   k,
             ];
 
@@ -1772,17 +1774,16 @@ class _HomePageState extends State<HomePage> {
               ),
             );
 
-            Widget profileTile(ProfileInfo p, {required int reorderIndex}) {
+            Widget profileTile(_UnifiedProfile u, {required int reorderIndex}) {
               return _TargetSheetTile(
-                icon: _engineIcon(p.engine),
-                title: p.name,
-                subtitle:
-                    '${_engineLabel(p.engine)}${p.server.isEmpty ? '' : ' · ${p.server}'}${p.source.isEmpty ? '' : ' · ${_sourceTitle(p.source)}'}',
-                badge: p.latencyMs != null
-                    ? '${p.latencyMs}ms'
-                    : _protocolShort(p.uri),
-                selected: !_powerUsesChain && _selected?.id == p.id,
-                onTap: () => selectProfile(p),
+                icon: _engineIcon(u.engine),
+                title: u.name,
+                subtitle: u.subtitle,
+                badge: u.latencyMs != null
+                    ? '${u.latencyMs}ms'
+                    : u.protocol,
+                selected: !_powerUsesChain && _selected?.id == u.target.id,
+                onTap: () => selectProfile(u.target),
                 trailing: dragHandle(reorderIndex),
               );
             }
@@ -1805,11 +1806,11 @@ class _HomePageState extends State<HomePage> {
                   key: ValueKey('fav-${orderedKeys[i]}'),
                   child: orderedKeys[i].startsWith('p:')
                       ? profileTile(
-                          profileById[orderedKeys[i].substring(2)]!,
+                          unifiedById[orderedKeys[i].substring(2)]!,
                           reorderIndex: i,
                         )
                       : chainTile(
-                          chainByKey[orderedKeys[i].substring(2)]!,
+                          chainById[orderedKeys[i].substring(2)]!,
                           reorderIndex: i,
                         ),
                 ),
