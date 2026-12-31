@@ -921,6 +921,16 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                                         uri.startsWith("proton://")
                                     ) {
                                         startHopList(JSONArray().put(target), tag)
+                                    } else if (XrayDialModeSidecar.uriNeedsXrayProfile(uri)) {
+                                        val xray = XrayDialModeSidecar(this)
+                                        claimSidecar(attemptXray, xray) {
+                                            xraySidecars.add(xray)
+                                            xraySidecar = xray
+                                        }
+                                        val xPort = xray.startUri(uri, nextLocalPort++)
+                                        usedSidecar = true
+                                        allOutbounds.add(SingBoxConfigBuilder.socksOutbound(tag, "127.0.0.1", xPort))
+                                        tag
                                     } else {
                                         val ob = SingBoxConfigBuilder.outboundFromUri(uri, tag)
                                         if (globalDialMode.isNotEmpty()) {
@@ -988,9 +998,32 @@ class MultiVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                         )
                     }
                     else -> {
+                        val uri = intent.getStringExtra(EXTRA_URI)?.trim().orEmpty()
                         val rawConfig = intent.getStringExtra(EXTRA_CONFIG)
                             ?: throw IllegalStateException("missing sing-box config")
-                        if (globalDialMode.isNotEmpty()) {
+                        if (XrayDialModeSidecar.uriNeedsXrayProfile(uri)) {
+                            // Patterniha-style links need the patched Xray fork
+                            // (dialMode, finalmask/F&F, xhttp, fp=unsafe, cs).
+                            // Run the full profile in an Xray SOCKS sidecar and
+                            // let sing-box provide TUN/mixed/DNS around it.
+                            val xray = XrayDialModeSidecar(this)
+                            claimSidecar(attemptXray, xray) {
+                                xraySidecars.add(xray)
+                                xraySidecar = xray
+                            }
+                            val xPort = xray.startUri(uri, XrayDialModeSidecar.DEFAULT_PORT)
+                            sidecarsActive = true
+                            synchronized(runtimeLock) { lastStrategy = "sing-box + Xray profile" }
+                            SingBoxConfigBuilder.psiphonComposerConfig(
+                                port = xPort,
+                                mixedPort = mixedPort,
+                                clashPort = clashPort,
+                                dnsServer = dnsServer,
+                                tunMtu = tunMtu,
+                                tunStack = "gvisor",
+                                sniffing = sniffing,
+                            )
+                        } else if (globalDialMode.isNotEmpty()) {
                             val xray = XrayDialModeSidecar(this)
                             claimSidecar(attemptXray, xray) {
                                 xraySidecars.add(xray)

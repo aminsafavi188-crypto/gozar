@@ -35,9 +35,9 @@ GOTOOLCHAIN=go1.26.12 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
   go build -trimpath -ldflags "-s -w" -o "$OUT/arm64-v8a/liblanternd.so" ./cmd/lanternd
 cd ..
 
-# --- Xray: use the official XTLS release binary instead of building.
-# `GOOS=android go build ./main` currently fails at link time:
-# wlynxg/anet references net.zoneCache via go:linkname.
+# --- Xray: use the patterniha/Xray-core fork (v26.12.30) release binary.
+# It carries PattNG's dialMode/finalmask/xhttp patches used by Patterniha
+# links; the official XTLS build ignores/rejects them.
 # Aether: download the patterniha/Aether release tarballs (fetch-cores.sh).
 # Proton: cargo build -p proton-core --target aarch64-linux-android --release
 #         (then copy libproton_core.so to libproton.so; same for x86_64).

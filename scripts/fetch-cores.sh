@@ -43,14 +43,14 @@ fetch_tar "https://github.com/patterniha/Aether/releases/download/v2.5.4/aether-
 fetch_tar "https://github.com/patterniha/Aether/releases/download/v2.5.4/aether-android-x86_64.tar.gz" \
   "$JNI/x86_64/libaether.so" "2cc57b350bc4d004861d575b8788e39bd7225b639b9e1f228242a614deb4d2a2"
 
-# --- Xray (official XTLS android arm64 binary) ---
-if ! ok "$JNI/arm64-v8a/libxray.so" "34a8d46bbd59954026463c01331767bdff1a1f99f8fb94de62ffc767b342e85a"; then
+# --- Xray (patterniha fork v26.12.30 android arm64 binary) ---
+if ! ok "$JNI/arm64-v8a/libxray.so" "bbff9c54c7b7f43f912bbe0ccca17b9df7b0f0e7e7de93c209671202e43bb5f6"; then
   echo "downloading: $JNI/arm64-v8a/libxray.so"
   curl -fsSL -o "$TMP/xray.zip" \
-    "https://github.com/XTLS/Xray-core/releases/download/v26.12.31/Xray-android-arm64-v8a.zip"
+    "https://github.com/patterniha/Xray-core/releases/download/v26.12.30/Xray-android-arm64-v8a.zip"
   unzip -o -q "$TMP/xray.zip" xray -d "$TMP"
   cp "$TMP/xray" "$JNI/arm64-v8a/libxray.so"
-  ok "$JNI/arm64-v8a/libxray.so" "34a8d46bbd59954026463c01331767bdff1a1f99f8fb94de62ffc767b342e85a" \
+  ok "$JNI/arm64-v8a/libxray.so" "bbff9c54c7b7f43f912bbe0ccca17b9df7b0f0e7e7de93c209671202e43bb5f6" \
     || { echo "SHA256 MISMATCH: libxray.so" >&2; exit 1; }
 else
   echo "ok (cached): $JNI/arm64-v8a/libxray.so"

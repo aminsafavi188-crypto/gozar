@@ -20,14 +20,15 @@ upstream = "https://github.com/patterniha/Aether"
 version = "v2.5.4"
 sha256 = { arm64-v8a = "e3467bfedda9f861c37cc9e3e884669d12fc0c64b0388e186e1165612ab7961c", armeabi-v7a = "da4c327edff97920d0f50bb04a4e49293316f88aef876cfa084bbb74ca61ff95", x86_64 = "2cc57b350bc4d004861d575b8788e39bd7225b639b9e1f228242a614deb4d2a2" }
 
-# --- Xray: official XTLS release binary (Xray-android-arm64-v8a.zip).
-# Building ./main for GOOS=android currently fails at link time
-# (wlynxg/anet go:linkname to net.zoneCache), hence the official asset.
+# --- Xray: patterniha/Xray-core fork (v26.12.30). Required for Patterniha
+# links: streamSettings.sockopt.dialMode (Decoy222/oob), finalmask/fm (F&F),
+# xhttp transport, fp=unsafe and TLS cipher suites. Official XTLS builds
+# reject/ignore those features.
 [xray]
-upstream = "https://github.com/XTLS/Xray-core"
-version = "v26.12.31"
-sha256 = { arm64-v8a = "34a8d46bbd59954026463c01331767bdff1a1f99f8fb94de62ffc767b342e85a" }
-# zip SHA-256 (upstream .dgst): cbe31e398a48ea0640705323e47df2a13c56d39f9f1c7447730718bca3675daa
+upstream = "https://github.com/patterniha/Xray-core"
+version = "v26.12.30"
+sha256 = { arm64-v8a = "bbff9c54c7b7f43f912bbe0ccca17b9df7b0f0e7e7de93c209671202e43bb5f6" }
+# zip SHA-256 (upstream .dgst): 08f250cb1c8dce1c751643c38382e7bf7d6335e953032478f67f258cef54b143
 
 # --- Psiphon: built from source (ConsoleClient), go1.26.11, GOOS=linux
 # cross-builds (static pure-Go executables run as sidecars on Android,

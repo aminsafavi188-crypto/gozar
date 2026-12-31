@@ -13,7 +13,7 @@ script to download exactly those artifacts:
 | Core | Version | Source |
 |---|---|---|
 | sing-box (libbox binding) | via `liblantern.aar` (Lantern, radiance snapshot 2026-12-15) | gomobile `.aar` |
-| Xray | v26.12.31 | official XTLS release |
+| Xray | v26.12.30 | `patterniha/Xray-core` fork (dialMode/finalmask/xhttp) |
 | Psiphon | commit `515c936` (2026-12-16) | built from `Psiphon-Labs/psiphon-tunnel-core` |
 | Aether | v2.5.4 | `patterniha/Aether` fork releases (PattNG) |
 | Lantern (lanternd) | radiance commit `7c7c116` (2026-12-30) | built from `getlantern/radiance` |
