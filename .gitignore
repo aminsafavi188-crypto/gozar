@@ -1,0 +1,34 @@
+# --- secrets (never commit) ---
+key.properties
+local.properties
+*.keys
+aether-masque.toml
+aether-masque-lastconn.toml
+slipnet-configs.txt
+whitedns-*.txt
+split-tunnel.json
+*-config*.txt
+
+# --- android core binaries (fetched by scripts/fetch-cores.sh, pinned in cores/manifest.toml) ---
+*.so
+*.aar
+*.a
+!*.md
+
+# --- build outputs ---
+target/
+**/build/
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+coverage/
+
+# --- linux core binaries (downloaded locally, not part of the Android repo) ---
+cores/*/bin/
+cores/*/downloads/
+cores/libbox-standalone.aar.bak
+
+# --- misc ---
+.idea/
+*.iml
+.DS_Store

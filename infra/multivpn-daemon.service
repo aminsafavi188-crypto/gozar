@@ -1,0 +1,19 @@
+# MultiVPN privileged helper daemon (TUN + kill-switch).
+# Install: sudo cp infra/multivpn-daemon.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now multivpn-daemon
+[Unit]
+Description=MultiVPN privileged helper daemon
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/multivpn-daemon
+Environment=MULTIVPN_DAEMON_SOCK=/run/multivpn/multivpn.sock
+RuntimeDirectory=multivpn
+Restart=on-failure
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=false
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,49 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch pinned Android cores
+        run: |
+          chmod +x scripts/fetch-cores.sh
+          ./scripts/fetch-cores.sh
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        working-directory: apps/client
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: apps/client
+        run: flutter analyze
+
+      - name: Build APK (arm64-v8a)
+        working-directory: apps/client
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gozar-arm64-release
+          path: apps/client/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error

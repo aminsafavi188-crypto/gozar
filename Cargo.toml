@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["crates/vpn-core", "crates/linux-daemon", "crates/proton-core"]
+exclude = [
+    "third_party/smoltcp-0.14.0",
+    "third_party/ts_netstack_smoltcp-0.7.1",
+    "third_party/x25519-dalek-2.0.1",
+]
+
+[patch.crates-io]
+smoltcp = { path = "third_party/smoltcp-0.14.0" }
+x25519-dalek = { path = "third_party/x25519-dalek-2.0.1" }

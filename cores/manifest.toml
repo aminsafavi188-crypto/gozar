@@ -1,0 +1,60 @@
+# Android core pins for Gozar.
+# Every binary in apps/client/android/app/src/main/jniLibs/ and
+# apps/client/android/app/libs/ comes from here. Binaries themselves are
+# NOT committed to git (*.so / *.aar are gitignored); run
+# scripts/fetch-cores.sh to fetch exactly these artifacts (SHA-256 verified).
+# scripts/build-cores.sh documents how the source-built artifacts were made.
+
+[cores_release]
+# Artifacts that have no official upstream download (built from pinned
+# upstream source) are published as assets of this release on this repo.
+tag = "cores-2026.12.31"
+base_url = "https://github.com/aminsafavi188-crypto/gozar/releases/download/cores-2026.12.31"
+
+# --- Aether: fork maintained by PattNG (patterniha). Upstream original
+# (CluvexStudio/Aether) is stuck at v2.5.0; the fork publishes
+# aether-android-{arm64,armv7,x86_64}.tar.gz releases.
+# Fetched directly from upstream by scripts/fetch-cores.sh.
+[aether]
+upstream = "https://github.com/patterniha/Aether"
+version = "v2.5.4"
+sha256 = { arm64-v8a = "e3467bfedda9f861c37cc9e3e884669d12fc0c64b0388e186e1165612ab7961c", armeabi-v7a = "da4c327edff97920d0f50bb04a4e49293316f88aef876cfa084bbb74ca61ff95", x86_64 = "2cc57b350bc4d004861d575b8788e39bd7225b639b9e1f228242a614deb4d2a2" }
+
+# --- Xray: official XTLS release binary (Xray-android-arm64-v8a.zip).
+# Building ./main for GOOS=android currently fails at link time
+# (wlynxg/anet go:linkname to net.zoneCache), hence the official asset.
+[xray]
+upstream = "https://github.com/XTLS/Xray-core"
+version = "v26.12.31"
+sha256 = { arm64-v8a = "34a8d46bbd59954026463c01331767bdff1a1f99f8fb94de62ffc767b342e85a" }
+# zip SHA-256 (upstream .dgst): cbe31e398a48ea0640705323e47df2a13c56d39f9f1c7447730718bca3675daa
+
+# --- Psiphon: built from source (ConsoleClient), go1.26.11, GOOS=linux
+# cross-builds (static pure-Go executables run as sidecars on Android,
+# same layout as the previous binaries), version stamped via -ldflags -X.
+[psiphon]
+upstream = "https://github.com/Psiphon-Labs/psiphon-tunnel-core"
+commit = "515c9365b86dda204e0759e870f2ba6690e043f4"  # 2026-12-16, tip at pin time
+sha256 = { arm64-v8a = "15dc1f7544e51cab4d57f34b7f7e9a16fa3e7e0730bc771f087eda518d2b2437", armeabi-v7a = "b5caf1a890b0b476e6e13a13a3855dd40078e7bd2fa608329978cb34e499fd59", x86_64 = "a0c454e0bddc1b00a465a23ec4159f026a5bd4af5bdfa4265e92625e4ae98661" }
+
+# --- Lantern (radiance daemon as sidecar + libbox mobile binding .aar).
+# lanternd: built from source (cmd/lanternd) at the pinned commit.
+# (A rebuild at radiance 7c7c116 currently fails to link:
+# sing-box libbox references os.checkPidfdOnce via go:linkname,
+# so the pin stays at e80d042 — cmd/lanternd is unchanged between
+# e80d042 and 7c7c116.)
+# liblantern.aar: gomobile binding (lantern.io.libbox, sing-box based)
+# from the 2026-12-15 radiance snapshot; kept as-is (API used by
+# MultiVpnService.kt), published via the cores release.
+[lantern]
+upstream = "https://github.com/getlantern/radiance"
+commit = "e80d042f45de"  # v0.0.0-20261215174634-e80d042f45de (2026-12-15)
+sha256_lanternd_arm64 = "2d9af0e8d1eb85b5202980e691692df162f3134a97e1b181431394307edd4d1a"
+sha256_liblantern_aar = "76ded614a382ab3e948b50638773e7ada2eabb5da2c14fe63d67520d3118c433"
+
+# --- Proton: own Rust sidecar (crates/proton-core), built with cargo
+# for aarch64/x86_64-linux-android from this repo's source.
+[proton]
+upstream = "in-repo: crates/proton-core"
+version = "0.1.0"
+sha256 = { arm64-v8a = "3eea4f9f57c6a0c34fe68c06effe9dc3c84956ba5e3d5aa1198387696104e4a9", x86_64 = "09211fc31ac1a60568d9352b73b2f57e10e011d3f5c9cdf8ee7504f9c71dc525" }

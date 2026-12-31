@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties and point storeFile at your
+# release keystore (relative to apps/client/android/app, or an absolute path).
+storePassword=change-me
+keyPassword=change-me
+keyAlias=multivpn
+storeFile=../multivpn-release.jks

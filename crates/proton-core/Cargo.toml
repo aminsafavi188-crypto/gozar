@@ -1,0 +1,49 @@
+[package]
+name = "proton-core"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Native Proton VPN sidecar for Gozar: SRP account auth, session/certificate API, BoringTun WireGuard, in-tunnel local-agent mTLS and local SOCKS5 proxy"
+
+[[bin]]
+name = "proton"
+path = "src/main.rs"
+
+[lib]
+name = "proton_core"
+path = "src/lib.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "io-std", "sync", "signal", "fs"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-util = { version = "0.7" }
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "ring"] }
+webpki-roots = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "http2", "socks", "rustls-tls-manual-roots-no-provider"] }
+boringtun = { version = "=0.7.1", default-features = false }
+ts_netstack_smoltcp = { path = "../../third_party/ts_netstack_smoltcp-0.7.1", features = ["std", "tokio"] }
+smoltcp = { version = "=0.14.0", default-features = false, features = ["alloc", "proto-ipv6", "proto-ipv6-fragmentation", "proto-ipv4", "proto-ipv4-fragmentation", "medium-ip", "socket-tcp", "socket-tcp-cubic", "socket-udp", "socket-icmp", "socket-raw"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+url = "2"
+sha2 = "0.10"
+subtle = "2"
+zeroize = { version = "1", features = ["derive"] }
+getrandom = "0.2"
+bcrypt = { version = "0.19", default-features = false, features = ["alloc", "zeroize"] }
+num-bigint = "0.4"
+num-traits = "0.2"
+num-integer = "0.1"
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize"] }
+curve25519-dalek = { version = "=5.1.0", default-features = false, features = ["alloc", "zeroize"] }
+x509-parser = { version = "0.18", default-features = false }
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+bytes = "1"
+flume = "0.12"
+tracing = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }
+tempfile = "3"

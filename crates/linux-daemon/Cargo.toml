@@ -1,0 +1,9 @@
+[package]
+name = "linux-daemon"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Privileged Linux helper daemon: TUN setup, sidecar lifecycle, nftables kill-switch"
+
+[dependencies]
+serde_json = "1"
