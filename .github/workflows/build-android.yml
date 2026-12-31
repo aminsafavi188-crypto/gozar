@@ -58,5 +58,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gozar-arm64-release
-          path: apps/client/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          path: apps/client/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
