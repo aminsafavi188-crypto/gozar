@@ -88,6 +88,26 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
         _targets = targets;
         _loading = false;
       });
+      if (!config.presetsSeeded) {
+        // One-time built-in operator presets (empty rules; fill per preset).
+        await _updateConfig(
+          config.copyWith(
+            presets: [
+              SmartRoutingPreset(
+                id: 'preset-irancell',
+                name: tr('ایرانسل', 'Irancell'),
+                config: const SmartRoutingConfig(iranianBypass: true),
+              ),
+              SmartRoutingPreset(
+                id: 'preset-mci',
+                name: tr('همراه اول', 'MCI'),
+                config: const SmartRoutingConfig(iranianBypass: true),
+              ),
+            ],
+            presetsSeeded: true,
+          ),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -149,6 +169,155 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
   Future<void> _updateConfig(SmartRoutingConfig next) async {
     setState(() => _config = next);
     await widget.core.saveSmartRouting(next);
+  }
+
+  Future<void> _switchPreset(String? id) async {
+    if (id == _config.activePresetId) return;
+    var cfg = _config.withCurrentSavedToActive();
+    if (id == null) {
+      cfg = cfg.copyWith(clearActivePreset: true);
+    } else {
+      final preset = cfg.presets.where((p) => p.id == id).firstOrNull;
+      if (preset == null) return;
+      cfg = cfg.applyPreset(preset);
+    }
+    await _updateConfig(cfg);
+    _snack(
+      id == null
+          ? tr('پریست فعلی غیرفعال شد', 'Preset deactivated')
+          : tr('پریست فعال شد', 'Preset activated'),
+    );
+  }
+
+  Future<void> _createPreset() async {
+    final nameCtrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: _panel,
+        title: Text(tr('پریست جدید', 'New preset')),
+        content: TextField(
+          controller: nameCtrl,
+          autofocus: true,
+          decoration: InputDecoration(
+            isDense: true,
+            labelText: tr('نام پریست (مثلاً ایرانسل)', 'Preset name (e.g. Irancell)'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(tr('لغو', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(nameCtrl.text),
+            child: Text(tr('ساخت از وضعیت فعلی', 'Create from current')),
+          ),
+        ],
+      ),
+    );
+    nameCtrl.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    final saved = _config.withCurrentSavedToActive();
+    final preset = SmartRoutingPreset(
+      id: 'preset-${DateTime.now().millisecondsSinceEpoch}',
+      name: name.trim(),
+      config: saved.snapshotCore(),
+    );
+    await _updateConfig(
+      saved.copyWith(
+        presets: [...saved.presets, preset],
+        activePresetId: preset.id,
+      ),
+    );
+    _snack(tr('پریست «${preset.name}» ساخته شد', 'Preset created'));
+  }
+
+  Future<void> _presetMenu(SmartRoutingPreset preset) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: _panel,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(tr('تغییر نام', 'Rename')),
+              onTap: () => Navigator.of(ctx).pop('rename'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded, color: _red),
+              title: Text(tr('حذف پریست', 'Delete preset'), style: const TextStyle(color: _red)),
+              onTap: () => Navigator.of(ctx).pop('delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'rename') {
+      final nameCtrl = TextEditingController(text: preset.name);
+      final name = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: _panel,
+          title: Text(tr('تغییر نام پریست', 'Rename preset')),
+          content: TextField(
+            controller: nameCtrl,
+            autofocus: true,
+            decoration: const InputDecoration(isDense: true),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(tr('لغو', 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(nameCtrl.text),
+              child: Text(tr('ذخیره', 'Save')),
+            ),
+          ],
+        ),
+      );
+      nameCtrl.dispose();
+      if (name == null || name.trim().isEmpty || !mounted) return;
+      await _updateConfig(
+        _config.withCurrentSavedToActive().copyWith(
+          presets: [
+            for (final p in _config.presets)
+              p.id == preset.id ? p.copyWith(name: name.trim()) : p,
+          ],
+        ),
+      );
+    } else if (action == 'delete') {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: _panel,
+          title: Text(tr('حذف پریست؟', 'Delete preset?')),
+          content: Text(tr('پریست «${preset.name}» حذف می‌شود.', 'Preset will be deleted.')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(tr('لغو', 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(tr('حذف', 'Delete')),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted) return;
+      final cfg = _config.withCurrentSavedToActive();
+      await _updateConfig(
+        cfg.copyWith(
+          presets: cfg.presets.where((p) => p.id != preset.id).toList(),
+          clearActivePreset: cfg.activePresetId == preset.id,
+        ),
+      );
+    }
   }
 
   void _snack(String msg) {
@@ -273,6 +442,56 @@ class _SmartRoutingPageState extends State<_SmartRoutingPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Operator/custom presets bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: _panel,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _strokeSoft),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.layers_rounded, size: 18, color: _accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          showCheckmark: false,
+                          selected: _config.activePresetId == null,
+                          label: Text(tr('فعلی', 'Current')),
+                          onSelected: (_) => _switchPreset(null),
+                        ),
+                        const SizedBox(width: 8),
+                        for (final p in _config.presets) ...[
+                          GestureDetector(
+                            onLongPress: () => _presetMenu(p),
+                            child: ChoiceChip(
+                              showCheckmark: false,
+                              selected: _config.activePresetId == p.id,
+                              label: Text(p.name),
+                              onSelected: (_) => _switchPreset(p.id),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: tr('پریست جدید', 'New preset'),
+                  onPressed: _createPreset,
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 22),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+
           // Mode switch card (Full Tunnel vs Smart Routing)
           Container(
             padding: const EdgeInsets.all(10),

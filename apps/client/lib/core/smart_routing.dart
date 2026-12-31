@@ -125,6 +125,48 @@ class SmartRouteRule {
   }
 }
 
+/// A named snapshot of a full smart-routing setup (rules + default route +
+/// bypass + enabled flag), e.g. an operator preset like «ایرانسل» or
+/// «همراه اول» with its own rules. Switching presets saves the current
+/// working config back into the previously active preset first.
+class SmartRoutingPreset {
+  const SmartRoutingPreset({
+    required this.id,
+    required this.name,
+    required this.config,
+  });
+
+  final String id;
+  final String name;
+
+  /// Core config fields only (presets/activePresetId are ignored inside).
+  final SmartRoutingConfig config;
+
+  SmartRoutingPreset copyWith({String? name, SmartRoutingConfig? config}) =>
+      SmartRoutingPreset(
+        id: id,
+        name: name ?? this.name,
+        config: config ?? this.config,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'config': config.toJson(),
+      };
+
+  factory SmartRoutingPreset.fromJson(Map<String, dynamic> j) =>
+      SmartRoutingPreset(
+        id: (j['id'] as String? ?? '').trim(),
+        name: (j['name'] as String? ?? '').trim(),
+        config: SmartRoutingConfig.fromJson(
+          j['config'] is Map
+              ? Map<String, dynamic>.from(j['config'] as Map)
+              : const {},
+        ),
+      );
+}
+
 /// Persistent Smart App Routing configuration.
 class SmartRoutingConfig {
   const SmartRoutingConfig({
@@ -132,6 +174,9 @@ class SmartRoutingConfig {
     this.iranianBypass = true,
     this.defaultTarget = SmartRouteTarget.direct,
     this.rules = const [],
+    this.presets = const [],
+    this.activePresetId,
+    this.presetsSeeded = false,
   });
 
   final bool enabled;
@@ -139,17 +184,67 @@ class SmartRoutingConfig {
   final SmartRouteTarget defaultTarget;
   final List<SmartRouteRule> rules;
 
+  /// Named operator/custom presets. The fields above are the *working*
+  /// config; a preset's snapshot is refreshed from them on every switch.
+  final List<SmartRoutingPreset> presets;
+  final String? activePresetId;
+
+  /// Built-in presets (ایرانسل / همراه اول) are seeded exactly once.
+  final bool presetsSeeded;
+
+  /// Core-fields-only snapshot (no nested presets), for storing inside a
+  /// [SmartRoutingPreset].
+  SmartRoutingConfig snapshotCore() => SmartRoutingConfig(
+        enabled: enabled,
+        iranianBypass: iranianBypass,
+        defaultTarget: defaultTarget,
+        rules: rules,
+      );
+
+  /// This config with the working fields written back into the active
+  /// preset slot (no-op when no preset is active).
+  SmartRoutingConfig withCurrentSavedToActive() {
+    final active = activePresetId;
+    if (active == null) return this;
+    return copyWith(
+      presets: [
+        for (final p in presets)
+          p.id == active ? p.copyWith(config: snapshotCore()) : p,
+      ],
+    );
+  }
+
+  /// This config with [preset]'s snapshot applied as the working config.
+  SmartRoutingConfig applyPreset(SmartRoutingPreset preset) =>
+      SmartRoutingConfig(
+        enabled: preset.config.enabled,
+        iranianBypass: preset.config.iranianBypass,
+        defaultTarget: preset.config.defaultTarget,
+        rules: preset.config.rules,
+        presets: presets,
+        activePresetId: preset.id,
+        presetsSeeded: presetsSeeded,
+      );
+
   SmartRoutingConfig copyWith({
     bool? enabled,
     bool? iranianBypass,
     SmartRouteTarget? defaultTarget,
     List<SmartRouteRule>? rules,
+    List<SmartRoutingPreset>? presets,
+    String? activePresetId,
+    bool clearActivePreset = false,
+    bool? presetsSeeded,
   }) =>
       SmartRoutingConfig(
         enabled: enabled ?? this.enabled,
         iranianBypass: iranianBypass ?? this.iranianBypass,
         defaultTarget: defaultTarget ?? this.defaultTarget,
         rules: rules ?? this.rules,
+        presets: presets ?? this.presets,
+        activePresetId:
+            clearActivePreset ? null : (activePresetId ?? this.activePresetId),
+        presetsSeeded: presetsSeeded ?? this.presetsSeeded,
       );
 
   Map<String, dynamic> toJson() => {
@@ -157,6 +252,9 @@ class SmartRoutingConfig {
         'iranian_bypass': iranianBypass,
         'default_target': defaultTarget.toJson(),
         'rules': rules.map((r) => r.toJson()).toList(),
+        'presets': presets.map((p) => p.toJson()).toList(),
+        'active_preset': activePresetId,
+        'presets_seeded': presetsSeeded,
       };
 
   String encode() => jsonEncode(toJson());
@@ -186,6 +284,16 @@ class SmartRoutingConfig {
           .whereType<Map>()
           .map((m) => SmartRouteRule.fromJson(Map<String, dynamic>.from(m)))
           .toList(),
+      presets: (j['presets'] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((m) => SmartRoutingPreset.fromJson(Map<String, dynamic>.from(m)))
+          .where((p) => p.id.isNotEmpty)
+          .toList(),
+      activePresetId:
+          (j['active_preset'] as String?)?.trim().isNotEmpty == true
+              ? (j['active_preset'] as String).trim()
+              : null,
+      presetsSeeded: j['presets_seeded'] == true,
     );
   }
 }
